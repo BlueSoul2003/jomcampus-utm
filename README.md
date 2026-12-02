@@ -2,6 +2,15 @@
 
 A mobile-first campus map for UTM Johor Bahru. Select a food court, coffee outlet or parking zone to see the most recent student observation. Open Demo to try reporting off campus and collect practice stamps.
 
+## December 3 pilot handoff
+
+The six backend regression tests passed. Two independent Chromium sessions with simulated on-site and off-site location verified automatic cross-browser refresh, private XP, and rejection outside the venue. The standalone demo was also tested at desktop and 390-pixel mobile widths, including reporting, rotating the map and collecting a stamp.
+
+- [Private project source](https://github.com/BlueSoul2003/jomcampus-utm)
+- [Download the offline demo](https://github.com/BlueSoul2003/jomcampus-utm/raw/refs/heads/demo-download/JomCampus-Demo.html) or generate it with `node scripts/offline.mjs` and open `dist/offline/JomCampus-Demo.html`.
+- [Netlify project](https://app.netlify.com/projects/jomcampus-utm/deploys). Production publishes from `main` when the repository is linked. At handoff the first ready deployment and a campus field report are pending.
+- ILMU Console shows the contest quota. The organizer's desktop installer was blocked in Edge. Once installed, open this directory in ILMUcode. A useful first feature for the pilot is a Bahasa Melayu switch for the four food and two parking reports. Record the actual development and the field result when completed.
+
 ## Run it
 
 Use Node 22.12 or newer in this directory. `npm start` serves the complete app at http://127.0.0.1:4178. The local server has no external dependencies. `npm test` checks two-viewer sharing, GPS checks, rewards, conflicts and expiry. `npm run build` creates the deployable frontend. The Netlify build installs the pinned Blobs SDK and deploys the campus function with the frontend. Production data is separate from local data and from the demo.
