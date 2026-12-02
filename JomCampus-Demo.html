@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f7f6fa"><title>JomCampus · UTM campus map</title><meta name="description" content="Check food outlets and parking at UTM Johor Bahru. Share a quick update when you arrive."><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3QgeD0iMSIgeT0iMSIgd2lkdGg9IjQ2IiBoZWlnaHQ9IjQ2IiByeD0iMTQiIGZpbGw9IiM2ODUwYzUiLz48ZyBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIzIj48cGF0aCBkPSJtOSAzMiA4LTQgOSA0IDEyLTZ2N2wtMTIgNi05LTQtOCA0eiIgZmlsbD0iI2M0YjVmZiIgc3Ryb2tlPSJub25lIi8+PHBhdGggZD0iTTMyIDE3YzAgNi05IDE0LTkgMTRzLTktOC05LTE0YTkgOSAwIDAgMSAxOCAweiIvPjxjaXJjbGUgY3g9IjIzIiBjeT0iMTciIHI9IjIuOCIgZmlsbD0iI2ZmZDI4MSIgc3Ryb2tlPSJub25lIi8+PC9nPjwvc3ZnPg=="><style>*{box-sizing:border-box} :root{--ink:#28243a;--muted:#676378;--accent:#6348ba;--line:#ddd9e6;--lav:#f0eafb;--orange:#b45633;--paper:#f9f8fb;font-family:"DM Sans","Aptos",system-ui,sans-serif;color:var(--ink);background:var(--paper)}body{margin:0}button,a,input{font:inherit}button{cursor:pointer;color:inherit}button,a{touch-action:manipulation}button:disabled{opacity:.55;cursor:wait}button:focus-visible,a:focus-visible{outline:3px solid #9e70ca;outline-offset:3px}button{border:0;background:none}i{display:inline-flex;align-items:center;justify-content:center;font-style:normal}i svg{display:block;width:19px;height:19px}header{background:white;border-bottom:1px solid var(--line)}.headwrap,main{max-width:1300px;margin:auto;padding:0 clamp(17px,4vw,64px)}.headwrap{height:71px;display:flex;align-items:center;gap:52px}.brand{font-size:25px;font-weight:850;letter-spacing:-1.6px;text-decoration:none;color:var(--ink);display:flex;align-items:center}.brand img{margin-right:10px}.brand span{color:var(--accent)}nav{display:flex;gap:10px}.nav,.topxp,.filters button,.mode button,.action,.tools button,.chip,.locbtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:650}.nav,.filters button,.mode button,.topxp{font-size:.91rem;border-radius:9px}.nav{padding:10px 13px;color:var(--muted)}.nav.active{background:var(--lav);color:var(--accent)}.topxp{margin-left:auto;border:1px solid #efd8a8;background:#fff4dc;color:#754b0b;padding:8px 13px}.topxp i svg{width:16px}.titleline{display:flex;align-items:flex-end;justify-content:space-between;gap:15px;margin:31px 0 23px}.campus,.eyebrow{font-family:"IBM Plex Mono",Consolas,monospace;font-size:.74rem;font-weight:700;letter-spacing:.12em;color:var(--accent)}.campus{display:flex;align-items:center;gap:6px}.campus i svg{width:15px;height:15px}h1,h2,h3,p{margin:0}h1{font-size:clamp(38px,4.2vw,58px);letter-spacing:-.062em;line-height:1.05;margin:7px 0 8px}h1 span{color:#9f81ce}.titleline p,p.copy,.detailMeta,.mini,.hint,.empty{color:var(--muted);font-size:1rem;line-height:1.45}.mode,.filters,.tools{display:inline-flex;gap:3px}.mode{border:1px solid var(--line);background:#eeecf3;padding:4px;border-radius:12px;flex-shrink:0}.mode button,.filters button{padding:8px 13px;color:#615d70}.mode button[aria-pressed=true],.filters button[aria-pressed=true]{background:white;color:#49358c;box-shadow:0 1px 5px #32225f1f}.mode i svg{width:13px}.dot{width:8px;height:8px;border-radius:50%;background:#8573c0}.workspace{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(280px,1fr);gap:17px}.scene,#detail,.activity,#journal>article,.place{border:1px solid var(--line);border-radius:20px}.scene{min-height:345px;position:relative;overflow:hidden;background-color:#eee8f4;background-image:radial-gradient(#b4a9c26e 1px,transparent 1px),radial-gradient(ellipse at 55% 36%,#f6f0fa,transparent 78%);background-size:15px 15px,100% 100%}.scenehead{position:absolute;left:19px;top:17px;display:flex;align-items:center;gap:9px;z-index:1;pointer-events:none}.scenehead b,.scenehead small{display:block}.scenehead b{font-size:1.02rem}.scenehead small{margin-top:1px;color:#686074;font-size:.80rem}.sceneicon,.placeicon,.bigicon,.stampicon{display:grid;place-items:center}.sceneicon{background:#fff9;border:1px solid #dcd2e3;width:34px;height:34px;border-radius:10px;color:#71608c}#model,#pins{position:absolute;inset:0;width:100%;height:100%}#pins{pointer-events:none}.pin{position:absolute;transform:translate(-50%,-100%);display:flex;align-items:center;height:26px;padding:0;border-radius:8px;background:#fff7ed;border:2px solid white;box-shadow:0 2px 6px #30263b3d;color:#91451c;pointer-events:auto;z-index:2}.pin:after{content:"";position:absolute;top:100%;left:calc(50% - 4px);border:4px solid transparent;border-top-color:white}.pin b{font:800 16px/1 system-ui;width:24px}.pin span{display:none}.pin.parking{background:#e6eafa;color:#454c91}.pin.on{background:#6549af;color:white;z-index:4}.pin.on span{display:block;font-size:.75rem;font-weight:700;padding-right:6px}.controlrow{position:absolute;bottom:13px;left:16px;right:16px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}.mapkey{display:flex;align-items:center;gap:6px;font-size:.78rem;font-weight:650;background:#fffffff0;border-radius:20px;padding:6px 11px;border:1px solid #e2dbe9}.foodkey,.parkkey{color:var(--orange)}.parkkey{margin-left:8px;color:var(--accent)}.tools{pointer-events:auto;background:white;border-radius:10px;border:1px solid var(--line);padding:2px}.tools button{min-width:32px;height:32px;font:600 1.1rem system-ui}.tools button:hover,.locbtn:hover,.filters button:hover{background:var(--lav)}#detail{padding:22px 23px;background:#fff;display:flex;flex-direction:column}.detailtop{display:flex;align-items:center;justify-content:space-between}.bigicon,.placeicon,.stampicon{background:#fff0e5;color:var(--orange);border-radius:13px;width:44px;height:44px}.parking .bigicon,.parking .placeicon,.park{background:#eceafa!important;color:#6252a1!important}.bigicon i svg{width:25px;height:25px}#detail h2{font-size:1.75rem;letter-spacing:-.045em;margin:12px 0 3px}.detailMeta,.mini{font-size:.88rem}.eyebrow{font-size:.7rem}.chips{display:flex;flex-wrap:wrap;gap:5px;margin:13px 0 8px}.chip{font-size:.77rem;padding:4px 9px;border-radius:20px;background:#efedf3;color:#686277}.chip:before{content:"";width:6px;height:6px;background:currentColor;border-radius:50%}.chip.quiet,.chip.spaces,.chip.open{background:#e8eddc;color:#52682d}.chip.busy,.chip.full,.chip.closed{background:#ffeadf;color:#994b2a}.detailfoot{border-top:1px solid #ece9f0;margin-top:auto;padding-top:12px}.action{background:var(--accent);color:white;border-radius:10px;min-height:43px;padding:10px 17px;width:100%}.action:hover{background:#51339f}.hint{margin:7px 0 0;font-size:.78rem;text-align:center}.time{color:var(--muted);font-size:.82rem;margin:0 0 13px}.sectiontop{display:flex;justify-content:space-between;align-items:flex-end;margin:25px 0 13px;gap:12px}.sectiontop h2,.activity h2,#journal h2{font-size:1.65rem;letter-spacing:-.045em;margin-top:4px}.sectiontop h2 span{font:600 .78rem system-ui;color:#777084;vertical-align:middle;background:#eae7f0;padding:3px 7px;border-radius:12px}.filters{background:#eeecf2;border-radius:11px;padding:3px}.filters i svg{width:15px;height:15px}.placelist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}.place{background:white;display:grid;grid-template-columns:auto 1fr;align-items:center;text-align:left;gap:12px;border-radius:14px;padding:15px 16px;min-width:0}.place:hover,.place.sel{border-color:#a28acb;background:#f9f5ff}.place.sel{box-shadow:inset 0 0 0 1px #c2acdf}.place strong,.place small{display:block}.place strong{font-size:1rem;letter-spacing:-.02em}.place small{color:var(--muted);font-size:.78rem;margin-top:2px}.placestate{grid-column:2;margin-top:-7px;display:flex;gap:4px;flex-wrap:wrap}.placestate .chip{font-size:.70rem}.activity,#journal article{padding:22px;background:white;margin-top:20px}.activity{display:grid;grid-template-columns:1fr 2fr;gap:20px}.empty{padding:10px 0;font-size:.90rem}.feedline{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #eee;font-size:.9rem}.feedline small{margin-left:auto;color:var(--muted)}footer{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:.8rem;border-top:1px solid var(--line);margin:28px 0 0;padding:16px 0 22px}footer span:first-child{display:flex;align-items:center;gap:6px;font-weight:700}#notice{background:#f0e8fe;color:#4f3b77;border-radius:10px;padding:9px 14px;font-size:.90rem;margin:-6px 0 14px}dialog{width:min(420px,calc(100% - 22px));border:1px solid var(--line);border-radius:20px;padding:27px;color:var(--ink);box-shadow:0 20px 90px #30204348}dialog::backdrop{background:#24203570}.close{float:right;font-size:1.7rem;width:30px;line-height:1}.dialogtitle{margin:12px 0 6px;letter-spacing:-.04em}.options{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:17px}.pick,.locbtn{border:1px solid var(--line);border-radius:9px;padding:12px;background:#f9f7fc;font-weight:600}.pick:hover{background:var(--lav)}#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);padding:12px 18px;background:#352b4d;color:white;border-radius:12px;max-width:90vw;z-index:9}.progress{height:9px;background:#e9e4f0;border-radius:12px;margin:14px 0;overflow:hidden}.progress div{height:100%;background:#916ed4}.stampgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}.stamp{display:flex;align-items:center;gap:12px;padding:12px;background:#f6f4f9;border-radius:12px}.stamp:not(.earned) .stampicon{filter:grayscale(1);opacity:.5}.stamp small{display:block;color:var(--muted)}[hidden]{display:none!important}
+@media(min-width:1350px){.scene{min-height:390px}}@media(max-width:860px){.headwrap{gap:24px}.workspace{grid-template-columns:1.6fr 1fr}.placelist{grid-template-columns:repeat(2,1fr)}#detail{padding:19px}.scene{min-height:315px}}
+@media(max-width:620px){.headwrap{height:59px;gap:10px}.brand{font-size:1.28rem}.brand img{width:31px;height:31px;margin-right:6px}.nav{padding:8px}.nav i{display:none}nav{gap:0;margin-left:auto}.topxp{margin-left:0;padding:6px 8px;font-size:.76rem}.titleline{margin:23px 0 17px;align-items:center}.titleline p{font-size:.9rem}.mode{padding:2px}.mode button{padding:7px 8px;font-size:.78rem}.campus{font-size:.67rem}.workspace{grid-template-columns:1fr;gap:12px}.scene{min-height:300px}.scenehead{left:13px;top:11px}.scenehead b{font-size:.9rem}.scenehead small{font-size:.73rem}#detail{padding:15px 18px}.bigicon{width:36px;height:36px}.detailtop{float:right}.detailsummary{display:grid;grid-template-columns:1fr auto}.detailfoot{margin-top:5px}.sectiontop{align-items:flex-start;flex-wrap:wrap}.sectiontop h2,.activity h2{font-size:1.42rem}.filters button{padding:7px 9px}.placelist{gap:8px}.place{padding:11px 9px;gap:7px;grid-template-columns:1fr}.placeicon{width:32px;height:32px;border-radius:9px}.place strong{font-size:.92rem}.placestate{grid-column:1;margin-top:0}.activity{grid-template-columns:1fr;gap:6px}.stampgrid{grid-template-columns:1fr 1fr}.stamp{gap:6px;padding:8px}.stampicon{width:30px;height:30px}.pin:not(.on){height:23px}.pin b{width:21px}.pin.on span{font-size:.68rem}.mapkey{font-size:.70rem}.controlrow{bottom:9px;left:11px;right:11px}}@media(max-width:400px){.headwrap{gap:5px}.nav{font-size:.78rem;padding:6px}.topxp i{display:none}.titleline{flex-wrap:wrap}.scene{min-height:255px}.stampgrid{grid-template-columns:1fr}.filters i{display:none}}
+</style></head>
+<body><header><div class="headwrap"><a class="brand" href="#map"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3QgeD0iMSIgeT0iMSIgd2lkdGg9IjQ2IiBoZWlnaHQ9IjQ2IiByeD0iMTQiIGZpbGw9IiM2ODUwYzUiLz48ZyBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIzIj48cGF0aCBkPSJtOSAzMiA4LTQgOSA0IDEyLTZ2N2wtMTIgNi05LTQtOCA0eiIgZmlsbD0iI2M0YjVmZiIgc3Ryb2tlPSJub25lIi8+PHBhdGggZD0iTTMyIDE3YzAgNi05IDE0LTkgMTRzLTktOC05LTE0YTkgOSAwIDAgMSAxOCAweiIvPjxjaXJjbGUgY3g9IjIzIiBjeT0iMTciIHI9IjIuOCIgZmlsbD0iI2ZmZDI4MSIgc3Ryb2tlPSJub25lIi8+PC9nPjwvc3ZnPg==" width="37" height="37" alt="">Jom<span>Campus</span></a><nav aria-label="Main"><button id="maptab" class="nav active"><i data-icon="map"></i> Campus map</button><button id="journaltab" class="nav"><i data-icon="book"></i> My journal</button></nav><button class="topxp" id="xpbutton"><i data-icon="bolt"></i><b id="xp">0 XP</b></button></div></header>
+<main><div class="titleline"><div><div class="campus"><i data-icon="pin"></i> UTM JOHOR BAHRU</div><h1 id="pagetitle">Campus map<span>.</span></h1><p id="sub">Check the crowd before lunch, or find a spot to park.</p></div><div class="mode" aria-label="Data mode"><button id="live" disabled title="Open the hosted site for live reports" aria-pressed="false"><span class="dot"></span> Live</button><button id="demo" aria-pressed="false"><i data-icon="play"></i> Demo</button></div></div>
+<div id="notice" role="status" hidden></div>
+<section id="mapview"><div class="workspace"><div class="scene"><div class="scenehead"><span class="sceneicon"><i data-icon="layers"></i></span><span><b>Campus explorer</b><small>Interactive 3D schematic</small></span></div><canvas id="model" aria-label="Rotatable 3D miniature of the UTM pilot area"></canvas><div id="pins"></div><div class="controlrow"><span class="mapkey"><b class="foodkey">♨</b> Food <b class="parkkey">P</b> Parking</span><div class="tools"><button id="rotate" title="Rotate map" aria-label="Rotate map"><i data-icon="rotate"></i></button><button id="smaller" title="Zoom out" aria-label="Zoom out">−</button><button id="bigger" title="Zoom in" aria-label="Zoom in">+</button></div></div></div>
+<aside id="detail" aria-label="Selected place"></aside></div>
+<div class="sectiontop"><div><div class="eyebrow">EXPLORE UTM</div><h2>Campus places <span id="placecount">6</span></h2></div><div class="filters" aria-label="Filter places"><button data-filter="all" aria-pressed="true">All</button><button data-filter="food"><i data-icon="food"></i> Food</button><button data-filter="parking"><i data-icon="parking"></i> Parking</button></div></div>
+<div id="placelist" class="placelist"></div><section class="activity"><div><div class="eyebrow">COMMUNITY BOARD</div><h2>Recent updates</h2></div><div id="recent"></div></section></section>
+<section id="journal" hidden></section><footer><span><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3QgeD0iMSIgeT0iMSIgd2lkdGg9IjQ2IiBoZWlnaHQ9IjQ2IiByeD0iMTQiIGZpbGw9IiM2ODUwYzUiLz48ZyBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIzIj48cGF0aCBkPSJtOSAzMiA4LTQgOSA0IDEyLTZ2N2wtMTIgNi05LTQtOCA0eiIgZmlsbD0iI2M0YjVmZiIgc3Ryb2tlPSJub25lIi8+PHBhdGggZD0iTTMyIDE3YzAgNi05IDE0LTkgMTRzLTktOC05LTE0YTkgOSAwIDAgMSAxOCAweiIvPjxjaXJjbGUgY3g9IjIzIiBjeT0iMTciIHI9IjIuOCIgZmlsbD0iI2ZmZDI4MSIgc3Ryb2tlPSJub25lIi8+PC9nPjwvc3ZnPg==" width="21" height="21" alt=""> JomCampus</span><span>UTM Johor Bahru · Student pilot</span></footer>
+</main><dialog id="sheet" aria-labelledby="sheet-title"><button id="close" class="close" aria-label="Close">×</button><div id="sheetbody"></div></dialog><div id="toast" role="status" hidden></div><script type="module">const campus = { id: 'utm-jb', name: 'UTM Johor Bahru', lat: 1.55965, lon: 103.63379 };
+const places = [
+  {id:'meranti', name:'Arked Meranti', group:'Food court', kind:'food', area:'Meranti', lat:1.55965, lon:103.63379, model:'hall', pin:[-3,0], color:'#e47c58'},
+  {id:'cengal', name:'Arked Cengal', group:'Food court', kind:'food', area:'Jalan Cengal', lat:1.5617705, lon:103.6321319, model:'cengal', pin:[0,-3.4], color:'#7686c6'},
+  {id:'richiamo', name:'Richiamo Coffee', group:'Coffee outlet', kind:'food', area:'Arked Meranti', lat:1.55959, lon:103.63371, model:'cafe', pin:[-1.7,1.7], color:'#b98266'},
+  {id:'zus', name:'ZUS Coffee', group:'Coffee outlet', kind:'food', area:'Arked Meranti', lat:1.55959, lon:103.63386, model:'zus', pin:[0.4,2], color:'#537fbd'},
+  {id:'lestari', name:'Arked Lestari', group:'Food court', kind:'food', area:'K9 / K10', lat:1.5593943, lon:103.6486627, model:'lestari', pin:[3.4,-0.8], color:'#dfa260'},
+  {id:'ktf', name:'KTF H16–H18', group:'Parking zone', kind:'parking', area:'Kolej Tun Fatimah', lat:1.558342, lon:103.629063, model:'parking', pin:[-3.6,-2.7], color:'#9da4ba'}
+];
+const states = {quiet:['Quiet','crowd'],busy:['Busy','crowd'],open:['Open','service'],closed:['Closed','service'],spaces:['Spaces available','parking'],full:['Full','parking']};
+const ttl = {crowd:20,service:60,parking:10};
+function distance(a,b,c,d) {
+  const r = Math.PI/180;
+  const h = Math.sin((c-a)*r/2)**2 + Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;
+  return 12742000*Math.asin(Math.min(1,Math.sqrt(h)));
+}
+function profile(count, stampIds, xp) {
+  const level = 1 + Math.floor(xp/50);
+  return {count, stampIds, xp, level, next:level*50};
+}
+function summarize(rows,now=Date.now()) {
+  const live = {}, closures = {};
+  for (const row of rows) {
+    const dim=states[row.status]?.[1];
+    if (!dim || now-row.time >= ttl[dim]*60000) continue;
+    if (row.status==='closed') closures[row.place]=Math.max(closures[row.place]||0,row.seq);
+    const entry=live[row.place]??={};
+    if (!entry[dim] || entry[dim].time<row.time || (entry[dim].time===row.time && entry[dim].seq<row.seq))
+      entry[dim]={status:row.status,time:row.time,seq:row.seq};
+  }
+  // A closure supersedes older crowd observations; reopening needs a fresh crowd report.
+  for(const [place, entry] of Object.entries(live)) if(entry.service?.status==='closed'||(entry.crowd && entry.crowd.seq < (closures[place]||0))) delete entry.crowd;
+  return live;
+}
+// Orthographic, rotatable campus miniature. Coordinates are illustrative scene units.
+const rgb=(hex,fac)=>'#'+hex.slice(1).match(/../g).map(c=>Math.max(0,Math.min(255,Math.round(parseInt(c,16)*fac))).toString(16).padStart(2,'0')).join('');
+function campusMap(canvas, overlay, choose){
+  const ctx=canvas.getContext('2d');
+  let angle=.69, selected='meranti', filter='all', zoom=1, w=1,h=1,unit=1,cx=0,cy=0,faces=[];
+  const ca=()=>Math.cos(angle),sa=()=>Math.sin(angle);
+  const proj=([x,y,z])=>[cx+(x*ca()-y*sa())*unit,cy+(x*sa()+y*ca())*unit*.47-z*unit*.92];
+  function poly(points,color,layer=0){
+    const depth=points.reduce((sum,[x,y,z])=>sum+x*sa()+y*ca()+z*.51,0)/points.length;
+    faces.push({points,color,depth:depth+layer});
+  }
+  function rect(x,y,z,a,b,c,layer=-15){
+    poly([[x-a/2,y-b/2,z],[x+a/2,y-b/2,z],[x+a/2,y+b/2,z],[x-a/2,y+b/2,z]],c,layer);
+  }
+  function box(x,y,z,a,b,d,c,top=c,layer=0) {
+    const u=x-a/2,v=y-b/2,X=x+a/2,Y=y+b/2,Z=z+d;
+    const flank=(p,q,t)=>poly([[...p,z],[...q,z],[...q,Z],[...p,Z]],rgb(c,t),layer);
+    if(sa()>0)flank([u,Y],[X,Y],.85);else flank([u,v],[X,v],.94);
+    if(ca()>0)flank([X,v],[X,Y],.75);else flank([u,v],[u,Y],.85);
+    rect(x,y,Z,a,b,top,layer+.025);
+  }
+  function roof(x,y,z,a,b,d,col){
+    const l=x-a/2,r=x+a/2,f=y-b/2,g=y+b/2;
+    poly([[l,f,z],[r,f,z],[r,y,z+d],[l,y,z+d]],rgb(col,1.09),.12);
+    poly([[l,y,z+d],[r,y,z+d],[r,g,z],[l,g,z]],rgb(col,.94),.13);
+    const e=ca()>0?r:l;
+    poly([[e,f,z],[e,g,z],[e,y,z+d]],rgb(col,.76),.15);
+  }
+  function building(x,y,a,b,d,col){
+    box(x,y,0,a+.23,b+.22,.10,'#d4cbb7');
+    box(x,y,.10,a,b,d,'#f6e7cc','#f9e9ce');
+    const floors=d>.72?2:1;
+    for(let k=0;k<floors;k++)for(let i=0;i<Math.floor(a/.32);i++){
+      const px=x-a/2+.19+i*.32,z=.20+k*.37;
+      for(const dir of [-1,1]){
+        const py=y+dir*(b/2+.008);
+        if(dir*ca()>0) poly([[px-.078,py,z],[px+.078,py,z],[px+.078,py,z+.20],[px-.078,py,z+.20]],'#607b91',.2);
+      }
+    }
+    box(x,y,d+.1,a+.14,b+.14,.085,'#f8ead8','#f5ece0',.14);
+    roof(x,y,d+.18,a+.23,b+.26,.30,col);
+  }
+  function tree(x,y,s=1){
+    rect(x+.08,y+.05,.016,.47*s,.33*s,'#99b290',-11);
+    box(x,y,.02,.1*s,.11*s,.48*s,'#aa805f');
+    const n=7, ring=(z,r)=>Array.from({length:n},(_,i)=>[x+Math.cos(i*2*Math.PI/n)*r*s,y+Math.sin(i*2*Math.PI/n)*r*s,z*s]);
+    const bottom=ring(.4,.15),mid=ring(.68,.36),top=ring(.91,.26);
+    const colors=['#779f75','#88ad7b','#96b781','#a3bd86','#8aad78','#81a875','#70996d'];
+    for(let i=0;i<n;i++){const j=(i+1)%n;poly([bottom[i],bottom[j],mid[j],mid[i]],rgb(colors[i],.92));poly([mid[i],mid[j],top[j],top[i]],colors[i]);poly([top[i],top[j],[x-.04*s,y-.04*s,1.10*s]],rgb(colors[i],1.06));}
+  }
+  function road(x,y,a,b){
+    rect(x,y,.01,a+.19,b+.19,'#eddfcf',-22);rect(x,y,.02,a,b,'#9192a1',-21);
+  }
+  function parking(x,y){
+    rect(x,y,.035,2.1,1.35,'#9b9bab',-18);
+    for(let i=0;i<7;i++)rect(x-.92+i*.30,y,.047,.025,.98,'#ede8d7',-17);
+    ['#e4a05e','#e2d5c2','#757fbe','#e9947f'].forEach((col,i)=>{const X=x-.78+i*.54,Y=y+(i%2?.15:-.17);box(X,Y,.07,.20,.39,.10,col);box(X,Y,.17,.17,.19,.07,'#6b7890',col,.1);});
+  }
+  function scene(){
+    // Terraced island with a paved loop around a central courtyard.
+    box(0,0,-.43,11.1,8.05,.26,'#c0a7a7','#d7bac0',-90);
+    box(0,0,-.17,11.14,8.09,.19,'#bdc1a9','#cbd6b3',-75);
+    road(.1,-1.85,10.85,.46);road(.10,.82,10.85,.46);
+    road(1.84,0,.48,7.85);road(-4.94,0,.37,7.8);
+    for(let i=-5;i<5.45;i+=.52){if(Math.abs(i-1.84)>.4){rect(i,-1.85,.045,.23,.032,'#f7e8c9',-19);rect(i,.82,.045,.23,.032,'#f7e8c9',-19);}}
+    for(let i=-3.67;i<4;i+=.5)rect(1.84,i,.045,.027,.22,'#f7e8c9',-19);
+    for(let i=0;i<5;i++){rect(1.25,-2.03+i*.09,.055,.14,.052,'#f5ecdc',-16);rect(-2.62,.64+i*.09,.055,.15,.054,'#f5ecdc',-16);}
+    parking(-3.6,-2.75);
+    building(-3.0,-.45,2.15,1.0,.66,'#d77761');building(-2.95,.29,1.86,.40,.36,'#e39471');
+    building(-.05,-3.05,2.1,.92,.77,'#728aca');building(.35,-2.42,1.33,.42,.37,'#879bcc');
+    building(-1.68,1.91,1.25,.64,.46,'#ad806a');building(.35,2.2,1.20,.76,.51,'#7791c0');
+    building(3.47,-.63,1.63,1.08,.72,'#de9b60');
+    building(3.56,-2.94,1.90,.77,.47,'#c28e83');
+    // Landmark with a dome and a covered entrance.
+    box(-.35,-.42,.05,1.8,1.12,.63,'#f4e3c7','#eac6aa');
+    box(-.35,-.42,.68,1.94,1.21,.11,'#d3ad8d','#f1d6b2');
+    const dome=(x,y,z,r)=>{
+      const n=12;
+      for(let k=0;k<4;k++){const a=k*Math.PI/8,b=(k+1)*Math.PI/8;
+        for(let i=0;i<n;i++){const vertex=(j,u)=>[x+Math.cos(j*2*Math.PI/n)*r*Math.cos(u),y+Math.sin(j*2*Math.PI/n)*r*Math.cos(u),z+r*Math.sin(u)];
+          poly([vertex(i,a),vertex(i+1,a),vertex(i+1,b),vertex(i,b)],rgb('#d19b70',.88+.15*Math.cos(i*.52)+k*.035),.06);}}
+    };
+    dome(-.35,-.42,.79,.48);box(-.35,-.42,1.23,.035,.035,.24,'#947247');
+    box(-1.22,-.70,.03,.23,.23,1.25,'#e9d3ad');box(-1.22,-.70,1.27,.31,.31,.12,'#ca956d');dome(-1.22,-.70,1.39,.16);
+    rect(3.55,2.42,.04,2.30,1.26,'#eeead0',-17);rect(3.55,2.42,.05,2.20,1.16,'#8ca9b0',-16);
+    rect(3.55,2.42,.06,.038,1.16,'#edeecf',-15);
+    for(const x of [2.76,4.34]){rect(x,2.42,.06,.035,.52,'#edeecf',-15);for(const y of [2.16,2.68])rect(x+(x<3?-.14:.14),y,.06,.29,.034,'#edeecf',-15);}
+    for(const [x,y,s] of [[-5.1,3,.95],[-4.39,2.96,1.14],[-3.69,3.17,.79],[-3.15,2.56,.98],[-2.6,3.45,.85],[-.5,3.45,.84],[1.1,3.26,1.04],[2.38,3.40,.86],[4.66,3.34,.91],[4.85,1.45,.74],[4.84,-1.02,.89],[4.91,-3.41,1.08],[2.72,-3.57,.76],[1.22,-3.67,.74],[-1.78,-3.41,.91],[-2.12,-2.80,.73],[-4.78,-3.46,.86],[-4.37,-.35,.83],[.96,.14,.72],[2.49,.25,.70],[-4.31,1.55,.73]])tree(x,y,s);
+  }
+  function draw(){
+    const bounds=canvas.getBoundingClientRect();w=bounds.width;h=bounds.height;if(!w||!h)return;
+    const dpi=Math.min(2,window.devicePixelRatio||1);
+    canvas.width=Math.round(w*dpi);canvas.height=Math.round(h*dpi);ctx.setTransform(dpi,0,0,dpi,0,0);
+    unit=Math.min(w/14.8,h/7.7)*zoom;cx=w*.50;cy=h*.57;faces=[];scene();
+    const glow=ctx.createRadialGradient(cx,cy+unit*.8,0,cx,cy+unit*.8,unit*6.5);glow.addColorStop(0,'#b6a3c969');glow.addColorStop(1,'#cbb7df00');ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
+    for(const f of faces.sort((a,b)=>a.depth-b.depth)){
+      ctx.beginPath();f.points.map(proj).forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle=f.color;ctx.fill();ctx.lineWidth=.35;ctx.strokeStyle=f.color;ctx.stroke();
+    }
+    overlay.replaceChildren();
+    const marks=places.filter(p=>filter==='all'||filter===p.kind);
+    for(const p of marks){const [px,py]=proj([p.pin[0],p.pin[1],p.id==='ktf'?.27:1.15]);
+      const btn=document.createElement('button');btn.type='button';btn.className='pin '+p.kind+(p.id===selected?' on':'');btn.setAttribute('aria-label','View '+p.name);btn.title=p.name;
+      btn.innerHTML='<b>'+(p.kind==='parking'?'P':p.group==='Coffee outlet'?'☕':'♨')+'</b><span>'+p.name+'</span>';
+      btn.style.left=px+'px';btn.style.top=py+'px';btn.onclick=()=>choose(p.id);overlay.append(btn);
+    }
+  }
+  new ResizeObserver(draw).observe(canvas);
+  return {draw,select(id,cat){selected=id;filter=cat;draw()},rotate(){angle+=Math.PI/2;draw()},zoom(d){zoom=Math.max(.78,Math.min(1.4,zoom+d));draw()}};
+}
+const $=s=>document.querySelector(s);
+const paths={
+ map:'<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/>',
+ book:'<rect x="5" y="3" width="15" height="18" rx="2"/><path d="M9 3v18m3-12h5m-5 4h4"/>',
+ bolt:'<path d="M13 2 5 14h6l-1 8 9-13h-6z"/>',
+ pin:'<path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.3"/>',
+ play:'<path d="m8 5 10 7-10 7z"/>', layers:'<path d="m2 8 10-5 10 5-10 5zM3 12l9 5 9-5M3 16l9 5 9-5"/>',
+ rotate:'<path d="M20 9a8 8 0 1 0 .3 6M20 4v5h-5"/>',
+ food:'<path d="M4 3v6a3 3 0 0 0 6 0V3M7 3v18M18 21V3c-3 2-4 5-4 10h4"/>',
+ cafe:'<path d="M4 7h13v6a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6zM17 8h2a3 3 0 1 1 0 6h-2M3 21h16M8 2v2m4-2v2"/>',
+ parking:'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M9 17V7h4a3 3 0 1 1 0 6H9"/>',
+ radio:'<circle cx="12" cy="12" r="2"/><path d="M7.7 7.7a6 6 0 0 0 0 8.6m8.6-8.6a6 6 0 0 1 0 8.6M4.7 4.7a10 10 0 0 0 0 14.6m14.6-14.6a10 10 0 0 1 0 14.6"/>',
+ target:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>',
+ stamp:'<path d="m12 2 3 3 4 .7.7 4 2.3 2.3-2.3 3-.7 4-4 .7-3 2.3-3-2.3-4-.7-.7-4L2 12l2.3-2.3.7-4 4-.7z"/><path d="m8 12 3 3 5-6"/>'
+};
+const ico=k=>'<i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">'+paths[k]+'</svg></i>';
+document.querySelectorAll('[data-icon]').forEach(e=>e.outerHTML=ico(e.dataset.icon));
+const icon=p=>ico(p.kind==='parking'?'parking':p.group==='Coffee outlet'?'cafe':'food');
+const blank=()=>({live:{},recent:[],me:profile(0,[],0)});
+let board=blank(),liveError='',demo=false,filter='all',chosen=places[0],view='map',generation=0,posting=false,timer;
+let ready=false, pendingRead=null,modalToken=0;
+const map=campusMap($('#model'),$('#pins'),id=>selectPlace(id));
+let sampleTime=Date.now();
+const starter=[['meranti','quiet',2],['meranti','open',5],['cengal','busy',4],['richiamo','open',9],['zus','quiet',3],['ktf','spaces',2]];
+const demoRows=starter.map(([place,status,min],i)=>({place,status,time:sampleTime-min*60000,seq:i+1,own:false,xp:0}));
+const demoKey='jomcampus-practice-v1';
+try{
+ const stored=JSON.parse(sessionStorage.getItem(demoKey)||'[]');
+ for(const row of stored)if(places.some(p=>p.id===row.place)&&Object.hasOwn(states,row.status)&&Number.isFinite(row.time)&&row.own)demoRows.push(row);
+}catch{}
+function practice(){
+ const own=demoRows.filter(x=>x.own);
+ return {live:summarize(demoRows),recent:[...demoRows].sort((a,b)=>b.time-a.time).slice(0,8),me:profile(own.length,[...new Set(own.map(x=>x.place))],own.reduce((n,x)=>n+x.xp,0))};
+}
+const age=t=>{const m=Math.max(0,Math.floor((Date.now()-t)/60000));return m===0?'Just now':m+' min ago'};
+function entries(p){return Object.values(board.live[p.id]||{}).filter(x=>Date.now()-x.time<ttl[states[x.status][1]]*60000)}
+function chips(p){
+ const arr=entries(p);
+ return arr.length?arr.map(x=>'<span class="chip '+x.status+'" title="'+age(x.time)+'">'+states[x.status][0]+'</span>').join(''):'<span class="chip">'+(liveError&&!demo?'Unavailable':ready||demo?'Needs update':'Loading')+'</span>';
+}
+function setNotice(text){const n=$('#notice');n.textContent=text;n.hidden=!text}
+function toast(s){const n=$('#toast');clearTimeout(timer);n.textContent=s;n.hidden=false;timer=setTimeout(()=>n.hidden=true,3800)}
+function lastReport(p){const times=entries(p).map(x=>x.time);return times.length?'Latest · '+age(Math.max(...times)):'Be the first to share what you see.'}
+function render(){
+ if(demo)board=practice();
+ $('#xp').textContent=board.me.xp+' XP';
+ $('#live').setAttribute('aria-pressed',String(!demo));$('#demo').setAttribute('aria-pressed',String(demo));
+ setNotice(demo?'Demo mode · Sample reports and practice XP stay on this device.':liveError);
+ $('#maptab').classList.toggle('active',view==='map');$('#journaltab').classList.toggle('active',view==='journal');
+ $('#mapview').hidden=view!=='map';$('#journal').hidden=view!=='journal';
+ $('#pagetitle').innerHTML=(view==='map'?'Campus map':'My journal')+'<span>.</span>';
+ $('#sub').textContent=view==='map'?'Check the crowd before lunch, or find a spot to park.':'Your field notes, campus stamps and scout progress.';
+ if(view==='journal'){renderJournal();return}
+ const p=chosen;
+ const d=$('#detail');d.className=p.kind;d.innerHTML='<div class="detailtop"><div class="bigicon">'+icon(p)+'</div><span class="eyebrow">SELECTED PLACE</span></div><h2>'+p.name+'</h2><p class="detailMeta">'+p.group+' · '+p.area+'</p><div class="chips">'+chips(p)+'</div><p class="time">'+lastReport(p)+'</p><div class="detailfoot"><button id="report" class="action">'+ico('radio')+' '+(demo?'Try a report':'Share an update')+'</button><p class="hint">'+(demo?'Practice here from anywhere.':'On-site GPS check · up to 10 XP')+'</p></div>';
+ $('#report').onclick=openSheet;
+ const list=places.filter(p=>filter==='all'||p.kind===filter);$('#placecount').textContent=list.length;
+ $('#placelist').innerHTML=list.map(p=>'<button class="place '+p.kind+(p.id===chosen.id?' sel':'')+'" data-place="'+p.id+'" aria-pressed="'+(p.id===chosen.id)+'"><span class="placeicon">'+icon(p)+'</span><span><strong>'+p.name+'</strong><small>'+p.group+' · '+p.area+'</small></span><span class="placestate">'+chips(p)+'</span></button>').join('');
+ document.querySelectorAll('[data-place]').forEach(b=>b.onclick=()=>{selectPlace(b.dataset.place);if(matchMedia('(max-width:620px)').matches)$('#detail').scrollIntoView({block:'center',behavior:'smooth'})});
+ document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===filter)));
+ $('#recent').innerHTML=board.recent.length?board.recent.slice(0,4).map(x=>'<div class="feedline">'+ico('radio')+'<b>'+places.find(p=>p.id===x.place).name+'</b><span>'+states[x.status][0]+'</span><small>'+age(x.time)+'</small></div>').join(''):'<p class="empty">Campus updates will appear here when someone reports from a pilot location.</p>';
+ map.select(p.id,filter);
+}
+function renderJournal(){
+ const m=board.me,covered=places.filter(p=>entries(p).length).length;
+ $('#journal').innerHTML='<article><div class="eyebrow">SCOUT PROGRESS</div><h2>Level '+m.level+' · Campus scout</h2><p class="copy">'+m.xp+' XP earned · '+(m.next-m.xp)+' XP to level '+(m.level+1)+'</p><div class="progress"><div style="width:'+(m.xp%50)*2+'%"></div></div><p class="mini">'+m.count+' shared updates · '+covered+' of '+places.length+' places have a fresh report. '+(demo?'Practice journal.':'Progress is tied to this browser.')+'</p></article><article><div class="eyebrow">FIELD COLLECTION</div><h2>Campus stamps</h2><p class="copy">Your first report at each place unlocks its stamp.</p><div class="stampgrid">'+places.map(p=>'<div class="stamp '+(m.stampIds.includes(p.id)?'earned':'')+'"><span class="stampicon">'+icon(p)+'</span><div><b>'+p.name+'</b><small>'+(m.stampIds.includes(p.id)?'Collected':'Still to discover')+'</small></div></div>').join('')+'</div></article>';
+}
+async function refresh(){
+ if(demo)return;
+ const current=generation;
+ if(pendingRead?.generation===current)return pendingRead.task;
+ const task=(async()=>{try{
+   const r=await fetch('/api/board',{cache:'no-store'});if(!r.ok)throw Error();
+   const data=await r.json();if(current!==generation)return;board=data;ready=true;liveError='';
+ }catch{if(current!==generation)return;liveError='Live connection unavailable. Try Demo or reconnect to see current reports.';ready=false;board=blank()}
+ if(current===generation)render()})();
+ pendingRead={generation:current,task};try{await task}finally{if(pendingRead?.task===task)pendingRead=null}
+}
+function selectPlace(id){chosen=places.find(p=>p.id===id)||chosen;render()}
+function switchMode(value){if(posting||demo===value)return;demo=value;generation++;ready=false;liveError='';board=value?practice():blank();render();if(!demo)refresh()}
+function switchView(v){view=v;if(location.protocol!=='file:') history.replaceState(null,'','#'+v);render()}
+$('#maptab').onclick=()=>switchView('map');$('.brand').onclick=e=>{e.preventDefault();switchView('map')};$('#journaltab').onclick=$('#xpbutton').onclick=()=>switchView('journal');
+$('#demo').onclick=()=>switchMode(true);$('#live').onclick=()=>switchMode(false);
+document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;if(filter!=='all'&&chosen.kind!==filter)chosen=places.find(p=>p.kind===filter);render()});
+$('#rotate').onclick=()=>map.rotate();$('#bigger').onclick=()=>map.zoom(.14);$('#smaller').onclick=()=>map.zoom(-.14);
+const sheet=$('#sheet');$('#close').onclick=()=>sheet.close();sheet.onclose=()=>{modalToken++};
+function openSheet(){
+ const p=chosen;modalToken++;
+ $('#sheetbody').innerHTML='<div class="eyebrow">'+(demo?'PRACTICE REPORT':'ON-SITE UPDATE')+'</div><h2 id="sheet-title" class="dialogtitle">'+p.name+'</h2><p class="copy">What do you see right now?</p><div class="options">'+(p.kind==='parking'?['spaces','full']:['quiet','busy','open','closed']).map(s=>'<button class="pick" data-status="'+s+'">'+states[s][0]+'</button>').join('')+'</div><p class="hint" id="feedback" role="status">'+(demo?'Sample data only.':'Selecting a status requests one GPS reading. Coordinates are checked and discarded.')+'</p>';
+ sheet.showModal();document.querySelectorAll('[data-status]').forEach(b=>b.onclick=()=>submit(p,b.dataset.status));
+}
+function here(){return new Promise((res,rej)=>{
+ if(!navigator.geolocation)return rej(Error('Location is unavailable. Try a phone on HTTPS.'));
+ navigator.geolocation.getCurrentPosition(pos=>res({lat:pos.coords.latitude,lon:pos.coords.longitude,accuracy:pos.coords.accuracy,measuredAt:pos.timestamp}),err=>rej(Error(err.code===1?'Location permission is off. Allow location in your browser and try again.':err.code===3?'Location timed out. Try again near the entrance.':'Location is unavailable. Move outside and try again.')),{enableHighAccuracy:true,maximumAge:0,timeout:13000});
+})}
+async function submit(p,status){
+ if(posting)return;posting=true;const token=modalToken;
+ const buttons=[...document.querySelectorAll('[data-status]')];buttons.forEach(b=>b.disabled=true);
+ const feedback=$('#feedback');let xp=0;
+ try{
+   if(demo){
+    const now=Date.now(),same=demoRows.filter(x=>x.own&&x.place===p.id);
+    if(same.some(x=>states[x.status][1]===states[status][1]&&now-x.time<600000))throw Error('Practice update already saved. Try another status or place.');
+    xp=same.some(x=>now-x.time<900000)?0:10;demoRows.push({place:p.id,status,time:now,seq:demoRows.length+1,own:true,xp});
+    try{sessionStorage.setItem(demoKey,JSON.stringify(demoRows.filter(x=>x.own)))}catch{}
+   }else{
+    if(!ready){await refresh();if(!ready)throw Error('The live board is offline. Try again when connected.')}
+    feedback.textContent='Checking your location…';const position=await here();
+    if(token!==modalToken)return;
+    feedback.textContent='Saving your report…';
+    const r=await fetch('/api/report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({place:p.id,status,...position})});
+    const data=await r.json();if(!r.ok)throw Error(data.error||'Unable to save your report.');xp=data.xp;generation++;await refresh();
+   }
+   if(token===modalToken)sheet.close();render();toast((demo?'Practice saved':'Update shared')+(xp?' · +'+xp+' XP':'')+' · '+p.name);
+ }catch(e){if(token===modalToken)feedback.textContent=e.message||'Please try again.'}
+ finally{posting=false;buttons.forEach(b=>b.disabled=false)}
+}
+view=location.hash==='#journal'?'journal':'map';demo=true;
+render();refresh();setInterval(()=>{if(!document.hidden){if(demo)render();else refresh()}},10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+</script></body></html>
