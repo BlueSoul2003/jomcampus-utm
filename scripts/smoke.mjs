@@ -3,7 +3,7 @@ const base = new URL(process.argv[2] || 'https://jomcampus-utm.netlify.app');
 const read = path => fetch(new URL(path,base), {signal:AbortSignal.timeout(12000)});
 const home=await read('/?place=meranti');
 assert.equal(home.status,200,'Home page must be publicly accessible');
-assert.match(await home.text(),/id="freshonly"/,'Expected the current campus map');
+assert.match(await home.text(),/id="quickreport"/,'Expected the mobile reporting release');
 for(const file of ['app.mjs','map.mjs','catalog.mjs','discovery.mjs','style.css','mark.svg']){
   const asset=await read('/campus/'+file);
   assert.equal(asset.status,200,file);

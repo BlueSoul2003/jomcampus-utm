@@ -18,17 +18,41 @@ export function profile(count, stampIds, xp) {
   const level = 1 + Math.floor(xp/50);
   return {count, stampIds, xp, level, next:level*50};
 }
-export function summarize(rows,now=Date.now()) {
-  const live = {}, closures = {};
+// Compare reports made within five minutes of the newest observation.
+export function summarize(rows, now=Date.now()) {
+  const live = {};
+  const groups = new Map();
+  const lastClosure = new Map();
   for (const row of rows) {
-    const dim=states[row.status]?.[1];
-    if (!dim || now-row.time >= ttl[dim]*60000) continue;
-    if (row.status==='closed') closures[row.place]=Math.max(closures[row.place]||0,row.seq);
-    const entry=live[row.place]??={};
-    if (!entry[dim] || entry[dim].time<row.time || (entry[dim].time===row.time && entry[dim].seq<row.seq))
-      entry[dim]={status:row.status,time:row.time,seq:row.seq};
+    const dimension = states[row.status]?.[1];
+    if (!dimension || now-row.time >= ttl[dimension]*60000) continue;
+    const key = row.place+'/'+dimension;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(row);
+    if (row.status==='closed') lastClosure.set(row.place, Math.max(lastClosure.get(row.place)||0,row.seq));
   }
-  // A closure supersedes older crowd observations; reopening needs a fresh crowd report.
-  for(const [place, entry] of Object.entries(live)) if(entry.service?.status==='closed'||(entry.crowd && entry.crowd.seq < (closures[place]||0))) delete entry.crowd;
+  for (const observations of groups.values()) {
+    observations.sort((a,b)=>b.time-a.time || b.seq-a.seq);
+    const latest = observations[0];
+    const dimension = states[latest.status][1];
+    const votes = new Map();
+    for (const row of observations) {
+      if (latest.time-row.time>5*60000) break;
+      if (dimension==='crowd' && row.seq < (lastClosure.get(row.place)||0)) continue;
+      const voter = row.visitor || null;
+      if (!votes.has(voter)) votes.set(voter,row);
+    }
+    if (!votes.size) continue;
+    const evidence = [...votes.values()];
+    const mixed = evidence.some(row=>row.status!==latest.status);
+    const count = evidence.filter(row=>row.visitor).length;
+    const confidence = mixed ? 'mixed' : count>=2 ? 'corroborated' : 'single';
+    const place = live[latest.place] ??= {};
+    place[dimension] = {status:latest.status,time:latest.time,seq:latest.seq,confidence,
+      reports:votes.size,expiresAt:Math.min(...evidence.map(row=>row.time))+ttl[dimension]*60000};
+  }
+  for (const entry of Object.values(live)) {
+    if (entry.service?.status==='closed' || entry.service?.confidence==='mixed') delete entry.crowd;
+  }
   return live;
 }

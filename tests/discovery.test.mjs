@@ -5,7 +5,7 @@ import {matchesNow, placeURL} from '../public/campus/discovery.mjs';
 const now = 1700000000000;
 const food = {id:'meranti',kind:'food'};
 const parking = {id:'ktf',kind:'parking'};
-const entry = (status, minutes) => ({status, time: now-minutes*60000});
+const entry = (status, minutes) => ({status, confidence:"corroborated", time: now-minutes*60000});
 
 test('show only freshly quiet places and exclude closed outlets', () => {
   const live = {meranti: {crowd:entry('quiet',19)}};

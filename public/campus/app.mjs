@@ -25,12 +25,12 @@ let freshOnly=false;
 let ready=false, pendingRead=null,modalToken=0;
 const map=campusMap($('#model'),$('#pins'),id=>selectPlace(id));
 let sampleTime=Date.now();
-const starter=[['meranti','quiet',2],['meranti','open',5],['cengal','busy',4],['richiamo','open',9],['zus','quiet',3],['ktf','spaces',2]];
-const demoRows=starter.map(([place,status,min],i)=>({place,status,time:sampleTime-min*60000,seq:i+1,own:false,xp:0}));
+const starter=[['meranti','quiet',2],['meranti','open',5],['cengal','busy',4],['richiamo','open',9],['zus','quiet',3],['ktf','spaces',2],['meranti','quiet',1],['cengal','quiet',3],['ktf','spaces',1]];
+const demoRows=starter.map(([place,status,min],i)=>({place,status,time:sampleTime-min*60000,seq:i+1,visitor:"sample-"+i,own:false,xp:0}));
 const demoKey='jomcampus-practice-v1';
 try{
  const stored=JSON.parse(sessionStorage.getItem(demoKey)||'[]');
- for(const row of stored)if(places.some(p=>p.id===row.place)&&Object.hasOwn(states,row.status)&&Number.isFinite(row.time)&&row.own)demoRows.push(row);
+ for(const row of stored)if(places.some(p=>p.id===row.place)&&Object.hasOwn(states,row.status)&&Number.isFinite(row.time)&&row.own)demoRows.push({...row,visitor:"practice-self"});
 }catch{}
 function practice(){
  const own=demoRows.filter(x=>x.own);
@@ -38,27 +38,39 @@ function practice(){
 }
 const age=t=>{const m=Math.max(0,Math.floor((Date.now()-t)/60000));return m===0?'Just now':m+' min ago'};
 function entries(p){return freshStatuses(p,board.live)}
+const dimensions={crowd:'Crowd',service:'Opening',parking:'Parking'};
+function observation(x){
+ const dimension=dimensions[states[x.status][1]];
+ if(x.confidence==='mixed')return {label:dimension+' reports differ',tone:'mixed',source:x.reports+' recent reports'};
+ return {label:states[x.status][0],tone:x.confidence==='corroborated'?x.status:'unconfirmed',source:x.confidence==='corroborated'?(x.reports+' matching reports'):'One report · Unconfirmed'};
+}
 function chips(p){
  const arr=entries(p);
- return arr.length?arr.map(x=>'<span class="chip '+x.status+'" title="'+age(x.time)+'">'+states[x.status][0]+'</span>').join(''):'<span class="chip">'+(liveError&&!demo?'Unavailable':ready||demo?'Needs update':'Loading')+'</span>';
+ if(!arr.length)return '<span class="chip">'+(liveError&&!demo?'Unavailable':ready||demo?'Needs update':'Loading')+'</span>';
+ return arr.map(x=>{
+   const info=observation(x);
+   return '<span class="observation"><span class="chip '+info.tone+'">'+info.label+'</span><small>'+info.source+' · '+age(x.time)+'</small></span>';
+ }).join('');
 }
 function setNotice(text){const n=$('#notice');n.textContent=text;n.hidden=!text}
 function toast(s){const n=$('#toast');clearTimeout(timer);n.textContent=s;n.hidden=false;timer=setTimeout(()=>n.hidden=true,3800)}
-function lastReport(p){const times=entries(p).map(x=>x.time);return times.length?'Latest · '+age(Math.max(...times)):'Be the first to share what you see.'}
 function render(){
+ const previousFocus=document.activeElement,focusId=previousFocus?.id,focusPlace=previousFocus?.dataset.place;
  if(demo)board=practice();
  $('#xp').textContent=board.me.xp+' XP';
  $('#live').setAttribute('aria-pressed',String(!demo));$('#demo').setAttribute('aria-pressed',String(demo));
  setNotice(demo?'Demo mode · Sample reports and practice XP stay on this device.':liveError);
  $('#maptab').classList.toggle('active',view==='map');$('#journaltab').classList.toggle('active',view==='journal');
- $('#mapview').hidden=view!=='map';$('#journal').hidden=view!=='journal';
- $('#pagetitle').innerHTML=(view==='map'?'Campus map':'My journal')+'<span>.</span>';
- $('#sub').textContent=view==='map'?'Check the crowd before lunch, or find a spot to park.':'Your field notes, campus stamps and scout progress.';
+ $('#quickdock').hidden=view!=='map';$('#mapview').hidden=view!=='map';$('#journal').hidden=view!=='journal';
+ $('#pagetitle').innerHTML=(view==='map'?'Campus now':'My journal')+'<span>.</span>';
+ $('#sub').textContent=view==='map'?'Food courts, coffee stops and parking at UTM.':'Your field notes, campus stamps and scout progress.';
  if(view==='journal'){renderJournal();return}
  const list=places.filter(place=>(filter==='all'||place.kind===filter)&&(!freshOnly||matchesNow(place,board.live)));
  if(list.length&&!list.some(place=>place.id===chosen.id))chosen=list[0];
  const p=chosen;
- const d=$('#detail');d.className=p.kind;d.innerHTML='<div class="detailtop"><div class="bigicon">'+icon(p)+'</div><span class="eyebrow">SELECTED PLACE</span></div><h2>'+p.name+'</h2><p class="detailMeta">'+p.group+' · '+p.area+'</p><div class="chips">'+chips(p)+'</div><p class="time">'+lastReport(p)+'</p><div class="detailfoot"><button id="report" class="action">'+ico('radio')+' '+(demo?'Try a report':'Share an update')+'</button><p class="hint">'+(demo?'Practice here from anywhere.':'On-site GPS check · up to 10 XP')+'</p></div>';
+ $('#dockplace').textContent=p.name;
+ $('#quickreport span').textContent=demo?'Try an update':'Share an update';
+ const d=$('#detail');d.className=p.kind;d.innerHTML='<div class="detailtop"><div class="bigicon">'+icon(p)+'</div><span class="eyebrow">SELECTED PLACE</span></div><h2>'+p.name+'</h2><p class="detailMeta">'+p.group+' · '+p.area+'</p><div class="chips">'+chips(p)+'</div><div class="detailfoot"><button id="report" class="action">'+ico('radio')+' '+(demo?'Try a report':'Share an update')+'</button><p class="hint">'+(demo?'Practice here from anywhere.':'On-site GPS check · up to 10 XP')+'</p></div>';
  if(list.length){
    $('#report').onclick=openSheet;
    const links=document.createElement('div');links.className='placeactions';
@@ -72,17 +84,24 @@ function render(){
    }
    d.querySelector('.detailfoot').append(links);
  }else{
-   d.className='no-match';d.innerHTML='<h2>No fresh matches</h2><p>Show all places to check the latest reports or add one on site.</p><button class="action" id="resetmatches">Show all places</button>';
+   d.className='no-match';d.innerHTML='<h2>No confirmed matches</h2><p>This filter needs two matching reports. Show all places to see individual updates.</p><button class="action" id="resetmatches">Show all places</button>';
    $('#resetmatches').onclick=()=>{freshOnly=false;render()};
  }
  $('#freshonly').checked=freshOnly;
- $('#freshlabel').textContent=filter==='parking'?'With spaces now':filter==='food'?'Quiet now':'Quiet food or free parking now';
+ $('#freshlabel').textContent=filter==='parking'?'Spaces with 2+ matching reports':filter==='food'?'Quiet with 2+ matching reports':'Quiet food or spaces · 2+ matching reports';
  $('#placecount').textContent=list.length;
  $('#placelist').innerHTML=list.map(p=>'<button class="place '+p.kind+(p.id===chosen.id?' sel':'')+'" data-place="'+p.id+'" aria-pressed="'+(p.id===chosen.id)+'"><span class="placeicon">'+icon(p)+'</span><span><strong>'+p.name+'</strong><small>'+p.group+' · '+p.area+'</small></span><span class="placestate">'+chips(p)+'</span></button>').join('');
- document.querySelectorAll('[data-place]').forEach(b=>b.onclick=()=>{selectPlace(b.dataset.place);if(matchMedia('(max-width:620px)').matches)$('#detail').scrollIntoView({block:'center',behavior:'smooth'})});
+ document.querySelectorAll('[data-place]').forEach(b=>b.onclick=()=>{selectPlace(b.dataset.place);if(matchMedia('(max-width:700px)').matches)$('#detail').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
  document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===filter)));
- $('#recent').innerHTML=board.recent.length?board.recent.slice(0,4).map(x=>'<div class="feedline">'+ico('radio')+'<b>'+places.find(p=>p.id===x.place).name+'</b><span>'+states[x.status][0]+'</span><small>'+age(x.time)+'</small></div>').join(''):'<p class="empty">Campus updates will appear here when someone reports from a pilot location.</p>';
+ const recent=places.flatMap(place=>entries(place).map(entry=>({place,entry}))).sort((x,y)=>y.entry.time-x.entry.time);
+ $('#recent').innerHTML=recent.length?recent.slice(0,4).map(({place,entry})=>{
+   const info=observation(entry);return '<div class="feedline">'+icon(place)+'<div><b>'+place.name+'</b><span>'+info.label+' · '+info.source+'</span></div><small>'+age(entry.time)+'</small></div>';
+ }).join(''):'<p class="empty">Fresh observations will appear here after an on-site report.</p>';
  map.select(list.length?p.id:null,filter,list.map(place=>place.id));
+ if(previousFocus && !previousFocus.isConnected && !sheet.open){
+   const next=focusPlace?document.querySelector('[data-place="'+focusPlace+'"]'):focusId?document.getElementById(focusId):null;
+   next?.focus({preventScroll:true});
+ }
 }
 function renderJournal(){
  const m=board.me,covered=places.filter(p=>entries(p).length).length;
@@ -115,12 +134,37 @@ function switchView(v){view=v;history.replaceState(null,'','#'+v);render()}
 $('#maptab').onclick=()=>switchView('map');$('.brand').onclick=e=>{e.preventDefault();switchView('map')};$('#journaltab').onclick=$('#xpbutton').onclick=()=>switchView('journal');
 $('#demo').onclick=()=>switchMode(true);$('#live').onclick=()=>switchMode(false);
 document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;if(filter!=='all'&&chosen.kind!==filter)chosen=places.find(p=>p.kind===filter);render()});
+$('#maptoggle').onclick=()=>{
+ const button=$('#maptoggle');
+ const open=button.getAttribute('aria-expanded')!=='true';
+ button.setAttribute('aria-expanded',String(open));button.querySelector('span').textContent=open?'Hide 3D map':'Show 3D map';
+};
+$('#quickreport').onclick=openSheet;
 $('#rotate').onclick=()=>map.rotate();$('#bigger').onclick=()=>map.zoom(.14);$('#smaller').onclick=()=>map.zoom(-.14);
 const sheet=$('#sheet');$('#close').onclick=()=>sheet.close();sheet.onclose=()=>{modalToken++};
 function openSheet(){
- const p=chosen;modalToken++;
- $('#sheetbody').innerHTML='<div class="eyebrow">'+(demo?'PRACTICE REPORT':'ON-SITE UPDATE')+'</div><h2 id="sheet-title" class="dialogtitle">'+p.name+'</h2><p class="copy">What do you see right now?</p><div class="options">'+(p.kind==='parking'?['spaces','full']:['quiet','busy','open','closed']).map(s=>'<button class="pick" data-status="'+s+'">'+states[s][0]+'</button>').join('')+'</div><p class="hint" id="feedback" role="status">'+(demo?'Sample data only.':'Selecting a status requests one GPS reading. Coordinates are checked and discarded.')+'</p>';
- sheet.showModal();document.querySelectorAll('[data-status]').forEach(b=>b.onclick=()=>submit(p,b.dataset.status));
+ if(posting||sheet.open)return;
+ modalToken++;
+ const body=$('#sheetbody');
+ body.innerHTML='<div class="eyebrow">'+(demo?'PRACTICE':'ON SITE')+'</div><h2 id="sheet-title" class="dialogtitle">Share an update</h2><label class="fieldlabel" for="reportplace">Where are you?</label><select id="reportplace"></select><fieldset id="statusset"><legend>What do you see?</legend><div class="options"></div></fieldset><p class="hint" id="feedback" role="status"></p><button type="button" class="action" id="sendreport" disabled>Choose a status</button>';
+ const select=$('#reportplace'),options=body.querySelector('.options'),send=$('#sendreport');
+ for(const p of places)select.add(new Option(p.name,p.id));
+ select.value=chosen.id;
+ let place,selected;
+ function showOptions(){
+   place=places.find(p=>p.id===select.value);selected=null;send.disabled=true;send.textContent='Choose a status';
+   $('#feedback').textContent=demo?'Practice updates stay in this browser.':'Sending checks your location once. Check the outlet name before sharing.';
+   const values=place.kind==='parking'?['spaces','full']:['quiet','busy','open','closed'];
+   options.innerHTML=values.map(value=>'<button type="button" class="pick" data-status="'+value+'" aria-pressed="false">'+states[value][0]+'</button>').join('');
+   for(const button of options.children)button.onclick=()=>{
+     selected=button.dataset.status;
+     for(const b of options.children)b.setAttribute('aria-pressed',String(b===button));
+     send.disabled=false;send.textContent='Share “'+states[selected][0]+'”';
+     $('#feedback').textContent=place.name+' · '+(demo?'Practice report':'One on-site location check');
+   };
+ }
+ select.onchange=showOptions;showOptions();send.onclick=()=>{if(selected)submit(place,selected)};
+ sheet.showModal();
 }
 function here(){return new Promise((res,rej)=>{
  if(!navigator.geolocation)return rej(Error('Location is unavailable. Try a phone on HTTPS.'));
@@ -128,13 +172,13 @@ function here(){return new Promise((res,rej)=>{
 })}
 async function submit(p,status){
  if(posting)return;posting=true;const token=modalToken;
- const buttons=[...document.querySelectorAll('[data-status]')];buttons.forEach(b=>b.disabled=true);
+ const buttons=[...sheet.querySelectorAll('[data-status],#sendreport,#reportplace')];buttons.forEach(b=>b.disabled=true);
  const feedback=$('#feedback');let xp=0;
  try{
    if(demo){
     const now=Date.now(),same=demoRows.filter(x=>x.own&&x.place===p.id);
     if(same.some(x=>states[x.status][1]===states[status][1]&&now-x.time<600000))throw Error('Practice update already saved. Try another status or place.');
-    xp=same.some(x=>now-x.time<900000)?0:10;demoRows.push({place:p.id,status,time:now,seq:demoRows.length+1,own:true,xp});
+    xp=same.some(x=>now-x.time<900000)?0:10;demoRows.push({place:p.id,status,time:now,seq:demoRows.length+1,own:true,visitor:"practice-self",xp});
     try{sessionStorage.setItem(demoKey,JSON.stringify(demoRows.filter(x=>x.own)))}catch{}
    }else{
     if(!ready){await refresh();if(!ready)throw Error('The live board is offline. Try again when connected.')}
@@ -144,8 +188,11 @@ async function submit(p,status){
     const r=await fetch('/api/report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({place:p.id,status,...position})});
     const data=await r.json();if(!r.ok)throw Error(data.error||'Unable to save your report.');xp=data.xp;generation++;await refresh();
    }
-   if(token===modalToken)sheet.close();render();toast((demo?'Practice saved':'Update shared')+(xp?' · +'+xp+' XP':'')+' · '+p.name);
- }catch(e){if(token===modalToken)feedback.textContent=e.message||'Please try again.'}
+   if(token===modalToken){
+     freshOnly=false;if(filter!=='all'&&filter!==p.kind)filter=p.kind;chosen=p;sheet.close();
+   }
+   render();toast((demo?'Practice saved':'Update shared')+(xp?' · +'+xp+' XP':'')+' · '+p.name);
+ }catch(e){if(token===modalToken){feedback.textContent=e.message||'Please try again.';$('#sendreport').textContent='Try again'}}
  finally{posting=false;buttons.forEach(b=>b.disabled=false)}
 }
 const linkedPlace=new URLSearchParams(location.search).get('place');

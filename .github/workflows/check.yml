@@ -24,3 +24,18 @@ jobs:
         with:
           name: JomCampus-release
           path: dist/release/JomCampus-build.zip
+      - name: Check whether production publishing is configured
+        id: publishing
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          HAS_NETLIFY_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN != '' }}
+        run: echo "enabled=$HAS_NETLIFY_TOKEN" >> "$GITHUB_OUTPUT"
+      - name: Publish the checked revision to the existing campus site
+        if: steps.publishing.outputs.enabled == 'true'
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: dc88477b-bd89-4140-8d0f-e7201ca916d9
+        run: |
+          npm install --no-audit --no-fund
+          npx --yes netlify-cli@27.11.2 deploy --build --prod --site "$NETLIFY_SITE_ID"
+          npm run smoke -- https://jomcampus-utm.netlify.app
