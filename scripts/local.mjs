@@ -12,7 +12,7 @@ const store={async read(){return {state:structuredClone(state),etag:state.seq}},
  async save(next,etag){if(etag!==state.seq)return false;fs.writeFileSync(file+'.new',JSON.stringify(next));fs.renameSync(file+'.new',file);state=next;return true}};
 const port=Number(process.env.PORT||4178);
 const assets=path.join(project,'public','campus');
-const types={'.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.html':'text/html; charset=utf-8'};
+const types={'.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.webp':'image/webp','.html':'text/html; charset=utf-8'};
 http.createServer(async(req,res)=>{
  try{
   const url=new URL(req.url,'http://'+req.headers.host);

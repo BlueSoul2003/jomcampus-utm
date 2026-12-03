@@ -12,7 +12,7 @@ archive.parent.mkdir(parents=True, exist_ok=True)
 paths = [root / "netlify.toml", root / "package.json"]
 for directory in ("lib", "netlify", "public", "scripts", "tests"):
     paths.extend(p for p in sorted((root / directory).rglob("*"))
-                 if p.is_file() and p.suffix in {".mjs", ".css", ".html", ".svg"})
+                 if p.is_file() and p.suffix in {".mjs", ".css", ".html", ".svg", ".webp"})
 
 with ZipFile(archive, "w", ZIP_DEFLATED) as bundle:
     for path in paths:

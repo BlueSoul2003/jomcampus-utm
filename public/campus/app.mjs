@@ -44,8 +44,12 @@ function observation(x){
  if(x.confidence==='mixed')return {label:dimension+' reports differ',tone:'mixed',source:x.reports+' recent reports'};
  return {label:states[x.status][0],tone:x.confidence==='corroborated'?x.status:'unconfirmed',source:x.confidence==='corroborated'?(x.reports+' matching reports'):'One report · Unconfirmed'};
 }
-function chips(p){
- const arr=entries(p);
+function chips(p,compact=false){
+ let arr=entries(p);
+ if(compact && arr.length>1){
+   const primary=arr.find(x=>x.confidence==='mixed' || x.status==='closed') || arr.find(x=>states[x.status][1]==='crowd') || arr[0];
+   arr=[primary];
+ }
  if(!arr.length)return '<span class="chip">'+(liveError&&!demo?'Unavailable':ready||demo?'Needs update':'Loading')+'</span>';
  return arr.map(x=>{
    const info=observation(x);
@@ -59,18 +63,21 @@ function render(){
  if(demo)board=practice();
  $('#xp').textContent=board.me.xp+' XP';
  $('#live').setAttribute('aria-pressed',String(!demo));$('#demo').setAttribute('aria-pressed',String(demo));
- setNotice(demo?'Demo mode · Sample reports and practice XP stay on this device.':liveError);
+ setNotice(demo?'':liveError);
+ $('#modehint').textContent=demo?'Sample reports':liveError?'Offline':'Student reports';
+ document.body.classList.toggle('in-journal',view==='journal');
  $('#maptab').classList.toggle('active',view==='map');$('#journaltab').classList.toggle('active',view==='journal');
  $('#quickdock').hidden=view!=='map';$('#mapview').hidden=view!=='map';$('#journal').hidden=view!=='journal';
- $('#pagetitle').innerHTML=(view==='map'?'Campus now':'My journal')+'<span>.</span>';
- $('#sub').textContent=view==='map'?'Food courts, coffee stops and parking at UTM.':'Your field notes, campus stamps and scout progress.';
+ $('#pagetitle').textContent=view==='map'?'Campus guide':'My journal';
+
  if(view==='journal'){renderJournal();return}
  const list=places.filter(place=>(filter==='all'||place.kind===filter)&&(!freshOnly||matchesNow(place,board.live)));
  if(list.length&&!list.some(place=>place.id===chosen.id))chosen=list[0];
  const p=chosen;
  $('#dockplace').textContent=p.name;
  $('#quickreport span').textContent=demo?'Try an update':'Share an update';
- const d=$('#detail');d.className=p.kind;d.innerHTML='<div class="detailtop"><div class="bigicon">'+icon(p)+'</div><span class="eyebrow">SELECTED PLACE</span></div><h2>'+p.name+'</h2><p class="detailMeta">'+p.group+' · '+p.area+'</p><div class="chips">'+chips(p)+'</div><div class="detailfoot"><button id="report" class="action">'+ico('radio')+' '+(demo?'Try a report':'Share an update')+'</button><p class="hint">'+(demo?'Practice here from anywhere.':'On-site GPS check · up to 10 XP')+'</p></div>';
+ const d=$('#detail');d.className=p.kind;
+ d.innerHTML='<p class="detailMeta">'+icon(p)+p.group+' · '+p.area+'</p><h2>'+p.name+'</h2><div class="chips">'+chips(p)+'</div><div class="detailfoot"><button id="report" class="action">'+ico('radio')+' '+(demo?'Try an update':'Share an update')+'</button></div>';
  if(list.length){
    $('#report').onclick=openSheet;
    const links=document.createElement('div');links.className='placeactions';
@@ -88,9 +95,9 @@ function render(){
    $('#resetmatches').onclick=()=>{freshOnly=false;render()};
  }
  $('#freshonly').checked=freshOnly;
- $('#freshlabel').textContent=filter==='parking'?'Spaces with 2+ matching reports':filter==='food'?'Quiet with 2+ matching reports':'Quiet food or spaces · 2+ matching reports';
+ $('#freshlabel').textContent=filter==='parking'?'Confirmed spaces only':filter==='food'?'Confirmed quiet places only':'Confirmed quiet places or free parking';
  $('#placecount').textContent=list.length;
- $('#placelist').innerHTML=list.map(p=>'<button class="place '+p.kind+(p.id===chosen.id?' sel':'')+'" data-place="'+p.id+'" aria-pressed="'+(p.id===chosen.id)+'"><span class="placeicon">'+icon(p)+'</span><span><strong>'+p.name+'</strong><small>'+p.group+' · '+p.area+'</small></span><span class="placestate">'+chips(p)+'</span></button>').join('');
+ $('#placelist').innerHTML=list.map(p=>'<button class="place '+p.kind+(p.id===chosen.id?' sel':'')+'" data-place="'+p.id+'" aria-pressed="'+(p.id===chosen.id)+'"><span class="placeicon">'+icon(p)+'</span><span><strong>'+p.name+'</strong><small>'+p.group+' · '+p.area+'</small></span><span class="placestate">'+chips(p,true)+'</span></button>').join('');
  document.querySelectorAll('[data-place]').forEach(b=>b.onclick=()=>{selectPlace(b.dataset.place);if(matchMedia('(max-width:700px)').matches)$('#detail').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
  document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===filter)));
  const recent=places.flatMap(place=>entries(place).map(entry=>({place,entry}))).sort((x,y)=>y.entry.time-x.entry.time);
@@ -105,7 +112,7 @@ function render(){
 }
 function renderJournal(){
  const m=board.me,covered=places.filter(p=>entries(p).length).length;
- $('#journal').innerHTML='<article><div class="eyebrow">SCOUT PROGRESS</div><h2>Level '+m.level+' · Campus scout</h2><p class="copy">'+m.xp+' XP earned · '+(m.next-m.xp)+' XP to level '+(m.level+1)+'</p><div class="progress"><div style="width:'+(m.xp%50)*2+'%"></div></div><p class="mini">'+m.count+' shared updates · '+covered+' of '+places.length+' places have a fresh report. '+(demo?'Practice journal.':'Progress is tied to this browser.')+'</p></article><article><div class="eyebrow">FIELD COLLECTION</div><h2>Campus stamps</h2><p class="copy">Your first report at each place unlocks its stamp.</p><div class="stampgrid">'+places.map(p=>'<div class="stamp '+(m.stampIds.includes(p.id)?'earned':'')+'"><span class="stampicon">'+icon(p)+'</span><div><b>'+p.name+'</b><small>'+(m.stampIds.includes(p.id)?'Collected':'Still to discover')+'</small></div></div>').join('')+'</div></article>';
+ $('#journal').innerHTML='<article><div class="eyebrow">Scout progress</div><h2>Level '+m.level+' · Campus scout</h2><p class="copy">'+m.xp+' XP earned · '+(m.next-m.xp)+' XP to level '+(m.level+1)+'</p><div class="progress"><div style="width:'+(m.xp%50)*2+'%"></div></div><p class="mini">'+m.count+' shared updates · '+covered+' of '+places.length+' places have a fresh report. '+(demo?'Practice journal.':'Progress is tied to this browser.')+'</p></article><article><div class="eyebrow">Places visited</div><h2>Campus stamps</h2><p class="copy">Your first report at each place unlocks its stamp.</p><div class="stampgrid">'+places.map(p=>'<div class="stamp '+(m.stampIds.includes(p.id)?'earned':'')+'"><span class="stampicon">'+icon(p)+'</span><div><b>'+p.name+'</b><small>'+(m.stampIds.includes(p.id)?'Collected':'Still to discover')+'</small></div></div>').join('')+'</div></article>';
 }
 async function refresh(){
  if(demo)return;
@@ -146,16 +153,16 @@ function openSheet(){
  if(posting||sheet.open)return;
  modalToken++;
  const body=$('#sheetbody');
- body.innerHTML='<div class="eyebrow">'+(demo?'PRACTICE':'ON SITE')+'</div><h2 id="sheet-title" class="dialogtitle">Share an update</h2><label class="fieldlabel" for="reportplace">Where are you?</label><select id="reportplace"></select><fieldset id="statusset"><legend>What do you see?</legend><div class="options"></div></fieldset><p class="hint" id="feedback" role="status"></p><button type="button" class="action" id="sendreport" disabled>Choose a status</button>';
+ body.innerHTML='<div class="sheetkind">'+(demo?'Practice report':'On-site report')+'</div><h2 id="sheet-title" class="dialogtitle">What’s it like?</h2><label class="fieldlabel" for="reportplace">Place</label><select id="reportplace"></select><fieldset id="statusset"><legend>Choose one observation</legend><div class="options"></div></fieldset><p class="hint" id="feedback" role="status"></p><button type="button" class="action" id="sendreport" disabled>Choose a status</button>';
  const select=$('#reportplace'),options=body.querySelector('.options'),send=$('#sendreport');
  for(const p of places)select.add(new Option(p.name,p.id));
  select.value=chosen.id;
  let place,selected;
  function showOptions(){
    place=places.find(p=>p.id===select.value);selected=null;send.disabled=true;send.textContent='Choose a status';
-   $('#feedback').textContent=demo?'Practice updates stay in this browser.':'Sending checks your location once. Check the outlet name before sharing.';
+   $('#feedback').textContent=demo?'Practice reports stay on this device.':'Sending checks your location once.';
    const values=place.kind==='parking'?['spaces','full']:['quiet','busy','open','closed'];
-   options.innerHTML=values.map(value=>'<button type="button" class="pick" data-status="'+value+'" aria-pressed="false">'+states[value][0]+'</button>').join('');
+   options.innerHTML=values.map(value=>'<button type="button" class="pick" data-status="'+value+'" aria-pressed="false"><span>'+states[value][0]+'</span><i class="choice-mark" aria-hidden="true"></i></button>').join('');
    for(const button of options.children)button.onclick=()=>{
      selected=button.dataset.status;
      for(const b of options.children)b.setAttribute('aria-pressed',String(b===button));
