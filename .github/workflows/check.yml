@@ -10,7 +10,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm run check
+      - name: Test, build and package the Netlify release
+        run: python3 scripts/package_release.py
       - name: Start a clean local board and verify the public routes
         shell: bash
         run: |
@@ -19,3 +20,7 @@ jobs:
           trap 'kill "$server"' EXIT
           curl --fail --retry 12 --retry-connrefused --retry-delay 1 http://127.0.0.1:4178/ --output /dev/null
           npm run smoke -- http://127.0.0.1:4178
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JomCampus-release
+          path: dist/release/JomCampus-build.zip

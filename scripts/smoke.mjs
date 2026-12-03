@@ -16,4 +16,8 @@ const board=await response.json();
 assert.ok(board.live && Array.isArray(board.recent),'Expected shared campus board');
 assert.equal(board.me?.xp,0,'Fresh visitor must start with a private blank journal');
 assert.match(response.headers.get('set-cookie')||'',/jom_scout=/);
+const rejected=await fetch(new URL('/api/report',base),{
+  method:'POST',headers:{'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(12000)
+});
+assert.equal(rejected.status,403,'Report endpoint must reject an unidentified visitor before saving');
 console.log('PASS '+base.origin+' · public map, six assets, live board and new visitor journal.');

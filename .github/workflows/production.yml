@@ -1,0 +1,17 @@
+name: Verify published campus site
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/production.yml'
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm run smoke -- https://jomcampus-utm.netlify.app

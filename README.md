@@ -5,18 +5,20 @@ A mobile-first campus map for UTM Johor Bahru. Select a food court, coffee outle
 ## Pilot and release
 
 - [Competition evidence, deadlines and four-person assignments](competition/TEAM.md).
+- [Live campus map](https://jomcampus-utm.netlify.app/) · [Try Demo off campus](https://jomcampus-utm.netlify.app/?demo=1&place=meranti).
 - [GitHub source](https://github.com/BlueSoul2003/jomcampus-utm) · [Netlify deploys](https://app.netlify.com/projects/jomcampus-utm/deploys).
 - Open Demo to try a report away from campus. Use the quiet-food/free-parking filter for fresh observations, Directions to open the selected venue, and Share place to send a link that reopens that venue. Practice links preserve Demo mode.
 - [Offline demo](https://github.com/BlueSoul2003/jomcampus-utm/raw/refs/heads/main/JomCampus-Demo.html). Regenerate it with `node scripts/offline.mjs`.
-- Release verification on 3 December: board and discovery checks pass locally. First production publication, an on-campus observation, authentic ILMUcode development and a competition-ready video still need verification.
+- Published on 3 December at 14:50 MYT from the source archive. [Production deployment](https://app.netlify.com/projects/jomcampus-utm/deploys/6b1111279d4740bdb1148f3f) includes the campus function. The public API returned a clean board, and the Live report panel opened. [Release checks](https://github.com/BlueSoul2003/jomcampus-utm/actions/runs/47051863365) passed. Two simulated browsers verified sharing and refresh. A real student field observation, ILMUcode development evidence and the two-minute competition video remain outstanding.
 
 ### Publish and recover
 
-1. Use Node 22.12 or newer. Run `npm run check` to run the tests, build the site and export the offline copy. GitHub runs the same checks on pushes and pull requests and then starts a clean server for an HTTP smoke test.
-2. In the existing Netlify project, connect only `BlueSoul2003/jomcampus-utm` and set the production branch to `main`. Keep the settings from `netlify.toml`. The build publishes `dist/web` and deploys the campus function. The public frontend and API ship in the same release.
-3. Test a pull request on its Deploy Preview. Preview observations use a per-deploy Blobs store. Merge a checked revision and wait for Netlify to mark it Published. A failed build leaves the previous successful release serving.
-4. Run `npm run smoke -- https://jomcampus-utm.netlify.app` to check the anonymous site, all six assets and the actual board API without adding a live observation. For write-path acceptance, have a real student report what they see at a pilot site. Verify on a second phone and record the exact revision.
-5. If the published release regresses, revert the offending commit on GitHub, let Netlify publish the fix, then rerun the smoke check. Production observations persist across releases.
+1. Use Node 22.12 or newer. Run `npm run check` to run the tests, build the site and export the offline copy. GitHub packages a checked build on pushes and pull requests and then starts a clean server for an HTTP smoke test.
+2. **Working release path without Git provider authorization.** Run `python scripts/package_release.py`. In [the existing site’s Deploys tab](https://app.netlify.com/projects/jomcampus-utm/deploys), upload `dist/release/JomCampus-build.zip` using **browse files to upload**. Confirm the deploy says **Build from drop deployment**, lists `campus` under Functions, and shows **Published**. GitHub Actions also produces a downloadable artifact containing this zip.
+3. For automatic releases, connect only `BlueSoul2003/jomcampus-utm` and set the production branch to `main`. Keep the settings from `netlify.toml`. The build publishes `dist/web` and deploys the campus function. The public frontend and API ship in the same release.
+4. Once Git is linked, test a pull request on its Deploy Preview. Preview observations use a per-deploy Blobs store. Merge a checked revision and wait for Netlify to mark it Published. A failed build leaves the previous successful release serving.
+5. Run `npm run smoke -- https://jomcampus-utm.netlify.app` to check the anonymous site, all six assets and the actual board API and confirm that the write endpoint rejects an unidentified visitor. You can also run **Verify published campus site** from the Actions tab. For write-path acceptance, have a real student report what they see at a pilot site. Verify on a second phone and record the exact revision.
+6. If the published release regresses, revert the offending commit on GitHub. Upload the rebuilt package or let linked Git CD publish the fix, then rerun the smoke check. Production observations persist across releases.
 
 For a first manual full-stack release from an authenticated local terminal, run `npm install`, then `npm run check`, then `npx --yes netlify-cli@27.11.2 deploy --build --prod --site dc88477b-bd89-4140-8d0f-e7201ca916d9`. Verify the public address with the same smoke command. Git linking enables later automatic deploys.
 
