@@ -6,7 +6,7 @@ const icon='data:image/svg+xml;base64,'+Buffer.from(read('mark.svg')).toString('
 let html=read('index.html').replaceAll('/campus/mark.svg',icon)
  .replace('<link rel="stylesheet" href="/campus/style.css">','<style>'+read('style.css')+'</style>')
  .replace('<button id="live" aria-pressed="true">','<button id="live" disabled title="Open the hosted site for live reports" aria-pressed="false">')
- .replace('<script type="module" src="/campus/app.mjs"></script>',()=>'<script type="module">'+flatten('catalog.mjs')+'\n'+flatten('map.mjs')+'\n'+flatten('app.mjs').replace("if(new URLSearchParams(location.search).get('demo')==='1')demo=true;","demo=true;").replace("history.replaceState(null,'','#'+v);","if(location.protocol!=='file:') history.replaceState(null,'','#'+v);")+'</script>');
+ .replace('<script type="module" src="/campus/app.mjs"></script>',()=>'<script type="module">'+flatten('catalog.mjs')+'\n'+flatten('discovery.mjs')+'\n'+flatten('map.mjs')+'\n'+flatten('app.mjs').replace("if(new URLSearchParams(location.search).get('demo')==='1')demo=true;","demo=true;").replace("history.replaceState(null,'','#'+v);","if(location.protocol!=='file:') history.replaceState(null,'','#'+v);")+'</script>');
 mkdirSync('dist/offline',{recursive:true});
 writeFileSync('dist/offline/JomCampus-Demo.html',html);
 console.log('Exported standalone Demo');

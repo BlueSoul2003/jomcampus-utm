@@ -8,8 +8,10 @@
   },
   "scripts": {
     "start": "node scripts/local.mjs",
-    "test": "node --test tests/board.test.mjs",
-    "build": "node scripts/build.mjs"
+    "test": "node --test",
+    "build": "node scripts/build.mjs",
+    "check": "npm test && npm run build && node scripts/offline.mjs",
+    "smoke": "node scripts/smoke.mjs"
   },
   "dependencies": {
     "@netlify/blobs": "11.1.3"

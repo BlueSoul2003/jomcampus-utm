@@ -98,13 +98,14 @@ export function campusMap(canvas, overlay, choose){
       ctx.beginPath();f.points.map(proj).forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle=f.color;ctx.fill();ctx.lineWidth=.35;ctx.strokeStyle=f.color;ctx.stroke();
     }
     overlay.replaceChildren();
-    const marks=places.filter(p=>filter==='all'||filter===p.kind);
+    const marks=places.filter(p=>(filter==='all'||filter===p.kind)&&(!visibleIds||visibleIds.includes(p.id)));
     for(const p of marks){const [px,py]=proj([p.pin[0],p.pin[1],p.id==='ktf'?.27:1.15]);
       const btn=document.createElement('button');btn.type='button';btn.className='pin '+p.kind+(p.id===selected?' on':'');btn.setAttribute('aria-label','View '+p.name);btn.title=p.name;
       btn.innerHTML='<b>'+(p.kind==='parking'?'P':p.group==='Coffee outlet'?'☕':'♨')+'</b><span>'+p.name+'</span>';
       btn.style.left=px+'px';btn.style.top=py+'px';btn.onclick=()=>choose(p.id);overlay.append(btn);
     }
   }
+  let visibleIds=null;
   new ResizeObserver(draw).observe(canvas);
-  return {draw,select(id,cat){selected=id;filter=cat;draw()},rotate(){angle+=Math.PI/2;draw()},zoom(d){zoom=Math.max(.78,Math.min(1.4,zoom+d));draw()}};
+  return {draw,select(id,cat,ids){if(selected===id&&filter===cat&&String(visibleIds)===String(ids))return;selected=id;filter=cat;visibleIds=ids;draw()},rotate(){angle+=Math.PI/2;draw()},zoom(d){zoom=Math.max(.78,Math.min(1.4,zoom+d));draw()}};
 }

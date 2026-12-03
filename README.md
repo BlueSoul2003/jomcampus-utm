@@ -2,14 +2,23 @@
 
 A mobile-first campus map for UTM Johor Bahru. Select a food court, coffee outlet or parking zone to see the most recent student observation. Open Demo to try reporting off campus and collect practice stamps.
 
-## December 3 pilot handoff
+## Pilot and release
 
-The six backend regression tests passed. Two independent Chromium sessions with simulated on-site and off-site location verified automatic cross-browser refresh, private XP, and rejection outside the venue. The standalone demo was also tested at desktop and 390-pixel mobile widths, including reporting, rotating the map and collecting a stamp.
+- [Competition evidence, deadlines and four-person assignments](competition/TEAM.md).
+- [GitHub source](https://github.com/BlueSoul2003/jomcampus-utm) · [Netlify deploys](https://app.netlify.com/projects/jomcampus-utm/deploys).
+- Open Demo to try a report away from campus. Use the quiet-food/free-parking filter for fresh observations, Directions to open the selected venue, and Share place to send a link that reopens that venue. Practice links preserve Demo mode.
+- [Offline demo](https://github.com/BlueSoul2003/jomcampus-utm/raw/refs/heads/main/JomCampus-Demo.html). Regenerate it with `node scripts/offline.mjs`.
+- Release verification on 3 December: board and discovery checks pass locally. First production publication, an on-campus observation, authentic ILMUcode development and a competition-ready video still need verification.
 
-- [Private project source](https://github.com/BlueSoul2003/jomcampus-utm)
-- [Download the offline demo](https://github.com/BlueSoul2003/jomcampus-utm/raw/refs/heads/demo-download/JomCampus-Demo.html) or generate it with `node scripts/offline.mjs` and open `dist/offline/JomCampus-Demo.html`.
-- [Netlify project](https://app.netlify.com/projects/jomcampus-utm/deploys). Production publishes from `main` when the repository is linked. At handoff the first ready deployment and a campus field report are pending.
-- ILMU Console shows the contest quota. The organizer's desktop installer was blocked in Edge. Once installed, open this directory in ILMUcode. A useful first feature for the pilot is a Bahasa Melayu switch for the four food and two parking reports. Record the actual development and the field result when completed.
+### Publish and recover
+
+1. Use Node 22.12 or newer. Run `npm run check` to run the tests, build the site and export the offline copy. GitHub runs the same checks on pushes and pull requests and then starts a clean server for an HTTP smoke test.
+2. In the existing Netlify project, connect only `BlueSoul2003/jomcampus-utm` and set the production branch to `main`. Keep the settings from `netlify.toml`. The build publishes `dist/web` and deploys the campus function. The public frontend and API ship in the same release.
+3. Test a pull request on its Deploy Preview. Preview observations use a per-deploy Blobs store. Merge a checked revision and wait for Netlify to mark it Published. A failed build leaves the previous successful release serving.
+4. Run `npm run smoke -- https://jomcampus-utm.netlify.app` to check the anonymous site, all six assets and the actual board API without adding a live observation. For write-path acceptance, have a real student report what they see at a pilot site. Verify on a second phone and record the exact revision.
+5. If the published release regresses, revert the offending commit on GitHub, let Netlify publish the fix, then rerun the smoke check. Production observations persist across releases.
+
+For a first manual full-stack release from an authenticated local terminal, run `npm install`, then `npm run check`, then `npx --yes netlify-cli@27.11.2 deploy --build --prod --site dc88477b-bd89-4140-8d0f-e7201ca916d9`. Verify the public address with the same smoke command. Git linking enables later automatic deploys.
 
 ## Run it
 

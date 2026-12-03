@@ -1,12 +1,29 @@
-import {getStore} from '@netlify/blobs';
-import {handle,emptyBoard} from '../../lib/board.mjs';
+import {getStore, getDeployStore} from '@netlify/blobs';
+import {handle, emptyBoard} from '../../lib/board.mjs';
 
-export default async function(request){
- const db=getStore({name:'jomcampus-pilot',consistency:'strong'}),key='utm-jb/board-v1';
- const store={
-  async read(){const data=await db.getWithMetadata(key,{type:'json'});return {state:data?.data||emptyBoard(),etag:data?.etag||null}},
-  async save(state,etag){const r=await db.setJSON(key,state,etag?{onlyIfMatch:etag}:{onlyIfNew:true});return r.modified}
- };
- try{return await handle(request,store)}catch{ return Response.json({error:'The live board is temporarily unavailable.'},{status:503,headers:{'Cache-Control':'no-store'}}) }
+export default async function(request, context) {
+  try {
+    const options = {name: 'jomcampus-pilot', consistency: 'strong'};
+    const db = context.deploy.context === 'production' && context.deploy.published
+      ? getStore(options)
+      : getDeployStore(options);
+    const key = 'utm-jb/board-v1';
+    const store = {
+      async read() {
+        const record = await db.getWithMetadata(key, {type: 'json'});
+        return {state: record?.data || emptyBoard(), etag: record?.etag || null};
+      },
+      async save(state, etag) {
+        const condition = etag ? {onlyIfMatch: etag} : {onlyIfNew: true};
+        const result = await db.setJSON(key, state, condition);
+        return result.modified;
+      }
+    };
+    return await handle(request, store);
+  } catch {
+    return Response.json({error: 'The live board is temporarily unavailable.'}, {
+      status: 503, headers: {'Cache-Control': 'no-store'}
+    });
+  }
 }
-export const config={path:['/api/board','/api/report']};
+export const config = {path: ['/api/board','/api/report']};
