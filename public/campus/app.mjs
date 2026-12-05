@@ -29,13 +29,13 @@ const I18N={
   mastSub:'Live student checks for food & parking',
   studentReports:'Student reports',sampleReports:'Sample reports',offline:'Offline',
   refresh:'Refresh',boardUpdated:'Board updated',
-  mapTitle:'Campus map',mapSub:'Tap a pin or drag to rotate',nearMe:'Near me',
-  hideMap:'Hide',showMap:'Show',keyOk:'Quiet',keyMix:'Mixed',keyWarn:'Busy',
+  campusMapTab:'Live Map',googleMapTab:'Google Map',openGmapExt:'Open in Google Maps ↗',
+  checkIn:'Check in',hideMap:'Hide',showMap:'Show',keyOk:'Quiet',keyMix:'Mixed',keyWarn:'Busy',
   placesHeading:'Places',filterAll:'All',filterFood:'Food',filterParking:'Parking',
   freshAll:'Confirmed quiet places or free parking',freshFood:'Confirmed quiet places only',freshPark:'Confirmed spaces only',
   recentHeading:'Latest observations',recentEmpty:'Fresh observations will appear here after an on-site report.',
   footerNote:'UTM Johor Bahru · Student pilot',
-  shareUpdate:'Share an update',tryUpdate:'Try an update',directions:'Directions',sharePlace:'Share place',
+  shareUpdate:'Share an update',tryUpdate:'Try an update',viewOnGmap:'Google Map',sharePlace:'Share place',
   confirmBtn:'Still true · Confirm',checkingGps:'Checking GPS…',confirming:'Confirming…',
   confirmedToast:'Confirmed',updateShared:'Update shared',practiceSaved:'Practice saved',
   noMatchesTitle:'No confirmed matches',noMatchesBody:'This filter needs two matching reports. Show all places to see individual updates.',showAllPlaces:'Show all places',
@@ -60,6 +60,18 @@ const I18N={
   stampsEyebrow:'Places visited',stampsTitle:'Campus stamps',stampsCopy:'Your first report at each place unlocks its stamp.',
   collected:'Collected',toDiscover:'Still to discover',
   ranks:['Freshie Scout','Arked Explorer','Parking Hero','UTM Legend'],
+  gpsWelcomeEyebrow:'UTM Campus Check-In',gpsWelcomeTitle:'Use GPS to find your spot?',
+  gpsWelcomeDesc:'Detect your nearest UTM food court or parking zone and share a 1-tap update.',
+  gpsAllowBtn:'Allow GPS & Detect Location',gpsDemoAllowBtn:'Detect Demo GPS (UTM)',gpsSkipBtn:'Skip · Browse map',
+  gpsConfirmEyebrow:'Location Detected',gpsConfirmTitle:'Is this your current location?',
+  gpsYesBtn:'Yes, update now',gpsChangeBtn:'Change place',gpsBrowseBtn:'Browse map',
+  gpsFarNote:'You appear away from this campus zone. Switch to Demo mode to test reporting off-campus.',
+  gpsPickTitle:'Choose your UTM location',gpsPickDesc:'Select where you are right now to open quick buttons.',
+  gpsTryDemoBtn:'Try Demo mode',
+  qsBack:'Map',qsKicker:'One-tap quick update',qsTitle:'Tap the current status',
+  xpThanks:'Update live! Thanks for helping UTM',xpEncourage:'Keep the campus live — update another nearby spot to earn more XP.',
+  xpLevelUp:'Level Up!',xpStampNew:'New stamp unlocked:',xpTotal:'Total',xpAnotherBtn:'Update another location',xpBackMapBtn:'View live campus map',
+  xpCooldownHeadline:'Thanks!',xpCooldownSub:'Your fresh update is live. Visit another place or return in 15 min for more XP.',
   errPracticeDup:'Practice update already saved. Try another status or place.',
   errBoardOffline:'The live board is offline. Try again when connected.',
   errSaveFailed:'Unable to save your report.',
@@ -74,13 +86,13 @@ const I18N={
   mastSub:'Semakan masa nyata makanan & parkir oleh pelajar',
   studentReports:'Laporan pelajar',sampleReports:'Laporan contoh',offline:'Luar talian',
   refresh:'Muat semula',boardUpdated:'Status dikemas kini',
-  mapTitle:'Peta kampus',mapSub:'Ketik pin atau seret untuk putar',nearMe:'Berdekatan',
-  hideMap:'Sembunyi',showMap:'Papar',keyOk:'Lengang',keyMix:'Bercampur',keyWarn:'Sesak',
+  campusMapTab:'Peta Langsung',googleMapTab:'Google Map',openGmapExt:'Buka di Google Maps ↗',
+  checkIn:'Daftar lokasi',hideMap:'Sembunyi',showMap:'Papar',keyOk:'Lengang',keyMix:'Bercampur',keyWarn:'Sesak',
   placesHeading:'Lokasi',filterAll:'Semua',filterFood:'Makanan',filterParking:'Parkir',
   freshAll:'Lokasi lengang atau parkir kosong yang disahkan',freshFood:'Lokasi lengang disahkan sahaja',freshPark:'Parkir ada kosong disahkan sahaja',
   recentHeading:'Laporan terkini',recentEmpty:'Laporan baharu akan muncul selepas kemas kini di lokasi.',
   footerNote:'UTM Johor Bahru · Projek pelajar',
-  shareUpdate:'Kongsi status',tryUpdate:'Cuba kemas kini',directions:'Arah jalan',sharePlace:'Kongsi lokasi',
+  shareUpdate:'Kongsi status',tryUpdate:'Cuba kemas kini',viewOnGmap:'Google Map',sharePlace:'Kongsi lokasi',
   confirmBtn:'Sahkan betul',checkingGps:'Menyemak GPS…',confirming:'Mengesahkan…',
   confirmedToast:'Disahkan',updateShared:'Status dikongsi',practiceSaved:'Latihan disimpan',
   noMatchesTitle:'Tiada padanan disahkan',noMatchesBody:'Penapis ini perlukan dua laporan sepadan. Papar semua lokasi untuk lihat laporan tunggal.',showAllPlaces:'Papar semua lokasi',
@@ -105,6 +117,18 @@ const I18N={
   stampsEyebrow:'Lokasi dilawati',stampsTitle:'Cop kampus',stampsCopy:'Laporan pertama di setiap lokasi membuka copnya.',
   collected:'Diperoleh',toDiscover:'Belum diterokai',
   ranks:['Pengakap Baru','Penjelajah Arked','Wira Parkir','Legenda UTM'],
+  gpsWelcomeEyebrow:'Semakan Lokasi UTM',gpsWelcomeTitle:'Guna GPS untuk kesan lokasi?',
+  gpsWelcomeDesc:'Kesan medan selera atau parkir terdekat dan kongsi status dengan 1 ketikan.',
+  gpsAllowBtn:'Benarkan GPS & Kesan Lokasi',gpsDemoAllowBtn:'Kesan GPS Demo (UTM)',gpsSkipBtn:'Langkau · Lihat peta',
+  gpsConfirmEyebrow:'Lokasi Dikesan',gpsConfirmTitle:'Adakah ini lokasi semasa anda?',
+  gpsYesBtn:'Ya, kemas kini sekarang',gpsChangeBtn:'Tukar lokasi',gpsBrowseBtn:'Lihat peta',
+  gpsFarNote:'Anda kelihatan jauh dari zon kampus ini. Tukar ke mod Demo untuk mencuba di luar kampus.',
+  gpsPickTitle:'Pilih lokasi UTM anda',gpsPickDesc:'Pilih lokasi anda sekarang untuk paparan butang pantas.',
+  gpsTryDemoBtn:'Cuba mod Demo',
+  qsBack:'Peta',qsKicker:'Kemas kini pantas 1 ketikan',qsTitle:'Ketik status semasa',
+  xpThanks:'Status disiarkan! Terima kasih',xpEncourage:'Terus bantu rakan UTM — kemas kini lokasi lain untuk tambah XP.',
+  xpLevelUp:'Naik Tahap!',xpStampNew:'Cop baharu dibuka:',xpTotal:'Jumlah',xpAnotherBtn:'Kemas kini lokasi lain',xpBackMapBtn:'Lihat peta kampus',
+  xpCooldownHeadline:'Terima kasih!',xpCooldownSub:'Status baharu telah disiarkan. Cuba lokasi lain atau kembali dalam 15 min untuk XP lagi.',
   errPracticeDup:'Status latihan sudah disimpan. Cuba status atau lokasi lain.',
   errBoardOffline:'Papan langsung luar talian. Cuba lagi bila bersambung.',
   errSaveFailed:'Gagal menyimpan laporan anda.',
@@ -119,13 +143,13 @@ const I18N={
   mastSub:'UTM 学生现场回报食堂人流与停车位',
   studentReports:'学生实况',sampleReports:'演示数据',offline:'离线',
   refresh:'刷新',boardUpdated:'看板已更新',
-  mapTitle:'校园地图',mapSub:'点选地标或拖动旋转',nearMe:'最近地点',
-  hideMap:'收起',showMap:'展开',keyOk:'顺畅',keyMix:'有分歧',keyWarn:'拥挤',
+  campusMapTab:'校园实景图',googleMapTab:'Google 地图',openGmapExt:'在 Google Maps 打开 ↗',
+  checkIn:'定位速报',hideMap:'收起',showMap:'展开',keyOk:'顺畅',keyMix:'有分歧',keyWarn:'拥挤',
   placesHeading:'地点列表',filterAll:'全部',filterFood:'餐饮',filterParking:'停车',
   freshAll:'仅看已确认人少或有空位',freshFood:'仅看已确认人少的餐饮',freshPark:'仅看已确认有空位的停车区',
   recentHeading:'最新动态',recentEmpty:'有同学现场上报后，最新状态会显示在这里。',
   footerNote:'UTM Johor Bahru · 学生试点',
-  shareUpdate:'上报实况',tryUpdate:'试着上报',directions:'导航路线',sharePlace:'分享地点',
+  shareUpdate:'上报实况',tryUpdate:'试着上报',viewOnGmap:'Google 地图',sharePlace:'分享地点',
   confirmBtn:'仍属实 · 确认',checkingGps:'正在核对定位…',confirming:'正在确认…',
   confirmedToast:'已确认',updateShared:'已上报实况',practiceSaved:'演示记录已保存',
   noMatchesTitle:'暂无已确认地点',noMatchesBody:'此筛选需要至少两位同学交叉印证。显示全部地点即可查看单条实况。',showAllPlaces:'显示全部地点',
@@ -150,6 +174,18 @@ const I18N={
   stampsEyebrow:'去过的地点',stampsTitle:'校园印章',stampsCopy:'每个地点首次有效上报即可解锁对应印章。',
   collected:'已收集',toDiscover:'待解锁',
   ranks:['校园新手','食堂达人','找位能手','UTM 传奇'],
+  gpsWelcomeEyebrow:'UTM 校园定位打卡',gpsWelcomeTitle:'开启 GPS 定位当前地点？',
+  gpsWelcomeDesc:'自动识别你身边的食堂或停车区，核对后直接进入全屏大按钮一键速报。',
+  gpsAllowBtn:'允许 GPS 并识别位置',gpsDemoAllowBtn:'使用演示定位（UTM）',gpsSkipBtn:'跳过 · 先看地图',
+  gpsConfirmEyebrow:'已检测到附近地点',gpsConfirmTitle:'这是你当前所在的位置吗？',
+  gpsYesBtn:'正确，立即速报',gpsChangeBtn:'换一个地点',gpsBrowseBtn:'先看地图',
+  gpsFarNote:'你当前距离该校园试点较远，可以切换 Demo 模式在校外体验完整速报流程。',
+  gpsPickTitle:'选择你所在的 UTM 地点',gpsPickDesc:'点选任一地点，直接进入全屏大按钮速报页。',
+  gpsTryDemoBtn:'切换 Demo 体验',
+  qsBack:'地图',qsKicker:'全屏一键速报',qsTitle:'现在这里情况如何？',
+  xpThanks:'实况已上线！感谢帮助 UTM 同学',xpEncourage:'继续更新附近其他地点，解锁更多校园印章和经验值！',
+  xpLevelUp:'等级提升！',xpStampNew:'解锁新印章：',xpTotal:'当前累计',xpAnotherBtn:'继续更新其他地点',xpBackMapBtn:'返回实时校园地图',
+  xpCooldownHeadline:'感谢分享！',xpCooldownSub:'最新实况已更新。去附近其他地点或 15 分钟后再来可继续赚取 XP。',
   errPracticeDup:'这条演示状态刚刚提交过，试试其他状态或地点。',
   errBoardOffline:'实时看板离线，请联网后重试。',
   errSaveFailed:'无法保存上报，请稍后再试。',
@@ -162,6 +198,7 @@ const I18N={
 };
 
 const langKey='jomcampus-lang-v1';
+const onboardKey='jomcampus-onboard-v1';
 let lang='en';
 try{const saved=localStorage.getItem(langKey);if(saved&&Object.hasOwn(I18N,saved))lang=saved}catch{}
 const t=k=>I18N[lang][k]??I18N.en[k]??k;
@@ -172,8 +209,9 @@ const rankTitle=level=>{const list=I18N[lang].ranks;return list[Math.min(list.le
 
 const blank=()=>({live:{},recent:[],me:profile(0,[],0)});
 let board=blank(),liveError='',demo=false,filter='all',chosen=places[0],view='map',generation=0,posting=false,timer;
-let freshOnly=false;
-let ready=false, pendingRead=null,modalToken=0;
+let freshOnly=false, mapView='campus', gmapLoadedFor=null;
+let ready=false, pendingRead=null, modalToken=0;
+let lastGpsFix=null, activeQuickPlace=null;
 const map=campusMap($('#model'),$('#pins'),id=>selectPlace(id));
 
 let sampleTime=Date.now();
@@ -241,15 +279,41 @@ function placeCardState(p){
 function setNotice(text){const n=$('#notice');n.textContent=text;n.hidden=!text}
 function toast(s){const n=$('#toast');clearTimeout(timer);n.textContent=s;n.hidden=false;timer=setTimeout(()=>n.hidden=true,3800)}
 
+function syncGoogleMap(p){
+ if(mapView!=='google')return;
+ const key=p.id+'|'+lang;
+ if(gmapLoadedFor===key)return;
+ gmapLoadedFor=key;
+ const hl=lang==='zh'?'zh-CN':lang==='bm'?'ms':'en';
+ $('#gmapframe').src='https://maps.google.com/maps?q='+encodeURIComponent(p.name+' UTM Johor Bahru')+'&ll='+p.lat+','+p.lon+'&z=17&hl='+hl+'&output=embed';
+}
+
+function setMapView(mode,expand=false){
+ mapView=mode;
+ $('#tab-campusmap').classList.toggle('active',mode==='campus');
+ $('#tab-campusmap').setAttribute('aria-pressed',String(mode==='campus'));
+ $('#tab-gmap').classList.toggle('active',mode==='google');
+ $('#tab-gmap').setAttribute('aria-pressed',String(mode==='google'));
+ $('#tilewrap').hidden=mode!=='campus';
+ $('#gmapwrap').hidden=mode!=='google';
+ if(expand){
+   $('#mapcard').classList.remove('collapsed');
+   $('#maptoggle').setAttribute('aria-expanded','true');
+   $('#maptoggle .maptoggle-label').textContent=t('hideMap');
+ }
+ if(mode==='google')syncGoogleMap(chosen);
+ else requestAnimationFrame(()=>map.draw());
+}
+
 function updateStaticCopy(){
  document.documentElement.lang=lang==='zh'?'zh-Hans':lang==='bm'?'ms':'en';
  $('#maptab').textContent=t('placesTab');
  $('#journaltab').textContent=t('journalTab');
  $('#mastsub').textContent=t('mastSub');
  $('#refreshlabel').textContent=t('refresh');
- $('#maptitle').textContent=t('mapTitle');
- $('#mapsubtitle').textContent=t('mapSub');
- $('#locatelabel').textContent=t('nearMe');
+ $('#tab-campusmap').textContent=t('campusMapTab');
+ $('#tab-gmap').textContent=t('googleMapTab');
+ $('#locatelabel').textContent=t('checkIn');
  const open=$('#maptoggle').getAttribute('aria-expanded')==='true';
  $('#maptoggle .maptoggle-label').textContent=open?t('hideMap'):t('showMap');
  $('[data-key="ok"]').textContent=t('keyOk');
@@ -261,6 +325,7 @@ function updateStaticCopy(){
  $('[data-filter="parking"] span').textContent=t('filterParking');
  $('#recentheading').textContent=t('recentHeading');
  $('#footernote').textContent=t('footerNote');
+ $('#qs-backlabel').textContent=t('qsBack');
  document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
 }
 
@@ -292,15 +357,18 @@ function render(){
  d.className=p.kind;
  d.innerHTML='<p class="detailMeta">'+icon(p)+groupLabel(p.group)+' · '+p.area+'</p><h2>'+p.name+'</h2><div class="chips">'+chips(p,true)+'</div><div class="detailfoot"><button id="report" class="action">'+ico('radio')+' '+(demo?t('tryUpdate'):t('shareUpdate'))+'</button></div>';
  if(list.length){
-   $('#report').onclick=openSheet;
+   $('#report').onclick=()=>openQuickScreen(p);
    d.querySelectorAll('[data-confirm-status]').forEach(btn=>{
      btn.onclick=()=>confirmObservation(p,btn.dataset.confirmStatus,btn);
    });
    const links=document.createElement('div');links.className='placeactions';
-   const directions=document.createElement('a');
-   directions.textContent=t('directions');directions.target='_blank';directions.rel='noopener noreferrer';
-   directions.href='https://www.google.com/maps/dir/?api=1&destination='+p.lat+','+p.lon;
-   links.append(directions);
+   const gmapBtn=document.createElement('button');
+   gmapBtn.type='button';gmapBtn.textContent=t('viewOnGmap');
+   gmapBtn.onclick=()=>{
+     setMapView('google',true);
+     $('#mapcard').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+   };
+   links.append(gmapBtn);
    if(location.protocol==='https:'||location.protocol==='http:'){
      const share=document.createElement('button');share.type='button';share.textContent=t('sharePlace');
      share.onclick=()=>sharePlace(p);links.append(share);
@@ -336,8 +404,9 @@ function render(){
 
  const statusTones=Object.fromEntries(places.map(place=>[place.id,placeCardState(place).tone]));
  map.select(list.length?p.id:null,filter,list.map(place=>place.id),statusTones);
+ syncGoogleMap(p);
 
- if(previousFocus && !previousFocus.isConnected && !sheet.open){
+ if(previousFocus && !previousFocus.isConnected && !sheet.open && $('#gpsmodal').hidden && $('#quickscreen').hidden && $('#xpscreen').hidden){
    const next=focusPlace?document.querySelector('[data-place="'+focusPlace+'"]'):focusId?document.getElementById(focusId):null;
    next?.focus({preventScroll:true});
  }
@@ -352,6 +421,219 @@ function renderJournal(){
    ? (m.count+' '+t('sharedUpdates')+' · '+covered+t('ofPlaces')+places.length+' '+t('placesFresh')+' '+(demo?t('practiceJournal'):t('browserProgress')))
    : (m.count+' '+t('sharedUpdates')+' · '+covered+' '+t('ofPlaces')+' '+places.length+' '+t('placesFresh')+' '+(demo?t('practiceJournal'):t('browserProgress')));
  $('#journal').innerHTML='<article><div class="eyebrow">'+t('journalEyebrow')+'</div><h2>'+t('levelPrefix')+' '+m.level+' · '+rankTitle(m.level)+'</h2><p class="copy">'+xpLine+'</p><div class="progress"><div style="width:'+(m.xp%50)*2+'%"></div></div><p class="mini">'+countLine+'</p></article><article><div class="eyebrow">'+t('stampsEyebrow')+'</div><h2>'+t('stampsTitle')+'</h2><p class="copy">'+t('stampsCopy')+'</p><div class="stampgrid">'+places.map(p=>'<div class="stamp '+(m.stampIds.includes(p.id)?'earned':'')+'"><span class="stampicon">'+icon(p)+'</span><div><b>'+p.name+'</b><small>'+(m.stampIds.includes(p.id)?t('collected'):t('toDiscover'))+'</small></div></div>').join('')+'</div></article>';
+}
+
+/* =========================================================================
+   4-Step Guided Flow: GPS Prompt -> Confirm -> Full-Screen Buttons -> XP Pop
+   ========================================================================= */
+
+function markOnboardSeen(){
+ try{sessionStorage.setItem(onboardKey,'1')}catch{}
+}
+
+function closeGpsModal(){
+ markOnboardSeen();
+ $('#gpsmodal').hidden=true;
+}
+
+function openGpsWelcome(){
+ const card=$('#gpscard');
+ card.innerHTML='<div class="gps-iconring">'+ico('target')+'</div><div class="eyebrow">'+t('gpsWelcomeEyebrow')+'</div><h2 id="gpsmodal-title">'+t('gpsWelcomeTitle')+'</h2><p class="gps-desc">'+t('gpsWelcomeDesc')+'</p><div class="gps-actions"><button type="button" id="gps-allow" class="action">'+ico('target')+'<span>'+(demo?t('gpsDemoAllowBtn'):t('gpsAllowBtn'))+'</span></button><button type="button" id="gps-skip" class="gps-ghost">'+t('gpsSkipBtn')+'</button></div>';
+ $('#gpsmodal').hidden=false;
+ $('#gps-skip').onclick=closeGpsModal;
+ $('#gps-allow').onclick=async()=>{
+   const btn=$('#gps-allow');
+   btn.disabled=true;
+   btn.querySelector('span').textContent=t('locating');
+   if(demo){
+     const target=chosen||places[0];
+     map.setUserLocation(target.lat,target.lon);
+     showGpsConfirm(target,18);
+     return;
+   }
+   try{
+     const pos=await here();
+     lastGpsFix={...pos,capturedAt:Date.now()};
+     map.setUserLocation(pos.lat,pos.lon);
+     let nearest=places[0],best=Infinity;
+     for(const place of places){
+       const dist=distance(pos.lat,pos.lon,place.lat,place.lon);
+       if(dist<best){best=dist;nearest=place}
+     }
+     showGpsConfirm(nearest,best);
+   }catch(e){
+     btn.disabled=false;
+     btn.querySelector('span').textContent=t('gpsAllowBtn');
+     const existing=card.querySelector('.gps-note');
+     if(existing)existing.textContent=e.message||t('errGeoOther');
+     else card.insertAdjacentHTML('beforeend','<p class="gps-note">'+(e.message||t('errGeoOther'))+'</p>');
+   }
+ };
+}
+
+function showGpsConfirm(place,distMeters){
+ const card=$('#gpscard');
+ const distText=distMeters<1000?Math.round(distMeters)+' m':(distMeters/1000).toFixed(1)+' km';
+ const isFar=!demo&&distMeters>100;
+ card.innerHTML='<div class="gps-iconring">'+icon(place)+'</div><div class="eyebrow">'+t('gpsConfirmEyebrow')+'</div><h2 id="gpsmodal-title">'+t('gpsConfirmTitle')+'</h2><div class="gps-detected"><div class="gps-detected-top"><div><strong>'+place.name+'</strong><small>'+groupLabel(place.group)+' · '+place.area+'</small></div><span class="gps-dist'+(isFar?' far':'')+'">'+distText+'</span></div>'+(isFar?'<p class="gps-note">'+t('gpsFarNote')+'</p>':'')+'</div><div class="gps-actions"><button type="button" id="gps-yes" class="action">'+ico('check')+'<span>'+t('gpsYesBtn')+'</span></button><div class="gps-row"><button type="button" id="gps-change" class="gps-secondary">'+t('gpsChangeBtn')+'</button><button type="button" id="gps-browse" class="gps-secondary">'+t('gpsBrowseBtn')+'</button></div>'+(isFar?'<button type="button" id="gps-switch-demo" class="gps-ghost">'+t('gpsTryDemoBtn')+'</button>':'')+'</div>';
+ $('#gpsmodal').hidden=false;
+ chosen=place;
+ render();
+ $('#gps-yes').onclick=()=>{closeGpsModal();openQuickScreen(place)};
+ $('#gps-change').onclick=()=>showGpsPicker();
+ $('#gps-browse').onclick=()=>closeGpsModal();
+ const switchDemoBtn=$('#gps-switch-demo');
+ if(switchDemoBtn)switchDemoBtn.onclick=()=>{
+   switchMode(true);
+   closeGpsModal();
+   openQuickScreen(place);
+ };
+}
+
+function showGpsPicker(){
+ const card=$('#gpscard');
+ card.innerHTML='<div class="eyebrow">'+t('gpsWelcomeEyebrow')+'</div><h2 id="gpsmodal-title">'+t('gpsPickTitle')+'</h2><p class="gps-desc">'+t('gpsPickDesc')+'</p><div class="gps-picker">'+places.map(p=>'<button type="button" class="gps-pick-item" data-pick-place="'+p.id+'"><b>'+p.name+'</b><small>'+groupLabel(p.group)+' · '+p.area+'</small></button>').join('')+'</div><button type="button" id="gps-cancel-pick" class="gps-ghost">'+t('gpsBrowseBtn')+'</button>';
+ $('#gpsmodal').hidden=false;
+ card.querySelectorAll('[data-pick-place]').forEach(btn=>{
+   btn.onclick=()=>{
+     const p=places.find(x=>x.id===btn.dataset.pickPlace)||places[0];
+     chosen=p;
+     render();
+     closeGpsModal();
+     openQuickScreen(p);
+   };
+ });
+ $('#gps-cancel-pick').onclick=closeGpsModal;
+}
+
+function openQuickScreen(place){
+ activeQuickPlace=place;
+ chosen=place;
+ $('#qs-backlabel').textContent=t('qsBack');
+ $('#qs-kicker').textContent=(demo?t('sheetPractice'):t('qsKicker'));
+ $('#qs-title').textContent=t('qsTitle');
+ $('#qs-placepill').innerHTML=icon(place)+'<span>'+place.name+'</span>';
+ const values=place.kind==='parking'?['spaces','full']:['quiet','busy','open','closed'];
+ const grid=$('#qs-grid');
+ grid.className='qs-grid'+(values.length===2?' two-stack':'');
+ grid.innerHTML=values.map(value=>'<button type="button" class="qs-btn tone-'+value+'" data-qs-status="'+value+'"><span class="qs-btn-dot" aria-hidden="true"></span><strong>'+statusLabel(value)+'</strong><small>'+statusDesc(value)+'</small></button>').join('');
+ const statusBox=$('#qs-status');
+ statusBox.hidden=true;
+ statusBox.innerHTML='';
+ grid.querySelectorAll('[data-qs-status]').forEach(btn=>{
+   btn.onclick=()=>submitQuick(place,btn.dataset.qsStatus,btn);
+ });
+ $('#quickscreen').hidden=false;
+}
+
+function closeQuickScreen(){
+ $('#quickscreen').hidden=true;
+ activeQuickPlace=null;
+}
+
+async function performReport(p,status,onProgress){
+ const prevXp=board.me.xp,prevLevel=board.me.level,hadStamp=board.me.stampIds.includes(p.id);
+ let xp=0;
+ if(demo){
+   const now=Date.now(),same=demoRows.filter(x=>x.own&&x.place===p.id);
+   if(same.some(x=>states[x.status][1]===states[status][1]&&now-x.time<600000))throw Error(t('errPracticeDup'));
+   xp=same.some(x=>now-x.time<900000)?0:10;
+   demoRows.push({place:p.id,status,time:now,seq:demoRows.length+1,own:true,visitor:"practice-self",xp});
+   try{sessionStorage.setItem(demoKey,JSON.stringify(demoRows.filter(x=>x.own)))}catch{}
+ }else{
+   if(!ready){await refresh();if(!ready)throw Error(t('errBoardOffline'))}
+   let position=lastGpsFix&&Date.now()-lastGpsFix.capturedAt<55000?lastGpsFix:null;
+   if(!position){
+     onProgress?.(t('checkingGps'));
+     position=await here();
+     lastGpsFix={...position,capturedAt:Date.now()};
+     map.setUserLocation(position.lat,position.lon);
+   }
+   onProgress?.(t('savingReport'));
+   const r=await fetch('/api/report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({place:p.id,status,lat:position.lat,lon:position.lon,accuracy:position.accuracy,measuredAt:position.measuredAt})});
+   const data=await r.json();
+   if(!r.ok)throw Error(data.error||t('errSaveFailed'));
+   xp=data.xp;generation++;await refresh();
+ }
+ freshOnly=false;
+ if(filter!=='all'&&filter!==p.kind)filter=p.kind;
+ chosen=p;
+ render();
+ return {xp,prevXp,prevLevel,unlockedStamp:!hadStamp&&board.me.stampIds.includes(p.id)};
+}
+
+async function submitQuick(place,status,clickedBtn){
+ if(posting)return;
+ posting=true;
+ const btns=[...$('#qs-grid').querySelectorAll('button')];
+ btns.forEach(b=>b.disabled=true);
+ const statusBox=$('#qs-status');
+ statusBox.hidden=true;
+ const smallEl=clickedBtn.querySelector('small');
+ const originalDesc=smallEl.textContent;
+ try{
+   const res=await performReport(place,status,msg=>{smallEl.textContent=msg});
+   closeQuickScreen();
+   showXpCelebration(place,status,res);
+ }catch(e){
+   smallEl.textContent=originalDesc;
+   btns.forEach(b=>b.disabled=false);
+   statusBox.hidden=false;
+   statusBox.innerHTML='<div>'+(e.message||t('tryAgain'))+'</div>'+(!demo?'<div class="qs-status-actions"><button type="button" id="qs-try-demo" class="gps-secondary">'+t('gpsTryDemoBtn')+'</button></div>':'');
+   const demoBtn=$('#qs-try-demo');
+   if(demoBtn)demoBtn.onclick=()=>{switchMode(true);openQuickScreen(place)};
+ }finally{posting=false}
+}
+
+function showXpCelebration(place,status,{xp,prevXp,prevLevel,unlockedStamp}){
+ const m=board.me;
+ const leveledUp=m.level>prevLevel;
+ const startPct=(prevXp%50)*2;
+ const endPct=leveledUp?100:(m.xp%50)*2;
+ const headline=xp>0?'+'+xp+' XP':t('xpCooldownHeadline');
+ const badgeText=leveledUp?(t('xpLevelUp')+' · '+t('levelPrefix')+' '+m.level):(place.name+' · '+statusLabel(status));
+ const subText=xp>0?t('xpEncourage'):t('xpCooldownSub');
+ $('#xpcontent').innerHTML=
+   '<div class="xp-badge">'+ico('stamp')+'<span>'+badgeText+'</span></div>'+
+   '<div class="xp-gain">'+headline+'</div>'+
+   '<h2 id="xp-title">'+t('xpThanks')+'</h2>'+
+   '<p class="xp-sub">'+subText+'</p>'+
+   '<div class="xp-meter-card">'+
+     '<div class="xp-meter-top"><span>'+t('levelPrefix')+' '+m.level+' · '+rankTitle(m.level)+'</span><span id="xp-counter">'+prevXp+' XP</span></div>'+
+     '<div class="xp-bar"><div class="xp-bar-fill" id="xp-bar-fill" style="width:'+startPct+'%"></div></div>'+
+     (unlockedStamp?'<div class="xp-stamp-unlocked">'+ico('stamp')+'<span>'+t('xpStampNew')+' '+place.name+'</span></div>':'')+
+   '</div>'+
+   '<div class="xp-actions">'+
+     '<button type="button" id="xp-another" class="xp-primary">'+t('xpAnotherBtn')+'</button>'+
+     '<button type="button" id="xp-done" class="xp-secondary">'+t('xpBackMapBtn')+'</button>'+
+   '</div>';
+
+ const screen=$('#xpscreen');
+ screen.classList.remove('active');
+ screen.hidden=false;
+ requestAnimationFrame(()=>{
+   screen.classList.add('active');
+   const fill=$('#xp-bar-fill');
+   if(fill)fill.style.width=endPct+'%';
+ });
+
+ // Animate XP counter roll-up smoothly
+ const counter=$('#xp-counter');
+ const targetXp=m.xp;
+ if(counter&&targetXp>prevXp&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   const start=performance.now(),dur=650;
+   const step=now=>{
+     const k=Math.min(1,(now-start)/dur);
+     counter.textContent=Math.round(prevXp+(targetXp-prevXp)*k)+' XP';
+     if(k<1)requestAnimationFrame(step);
+   };
+   requestAnimationFrame(step);
+ }else if(counter){
+   counter.textContent=targetXp+' XP';
+ }
+
+ $('#xp-another').onclick=()=>{screen.hidden=true;screen.classList.remove('active');showGpsPicker()};
+ $('#xp-done').onclick=()=>{screen.hidden=true;screen.classList.remove('active')};
 }
 
 async function refresh(){
@@ -387,6 +669,8 @@ async function locateNearest(onSelect){
  toast(t('locating'));
  try{
    const pos=await here();
+   lastGpsFix={...pos,capturedAt:Date.now()};
+   map.setUserLocation(pos.lat,pos.lon);
    let nearest=places[0],best=Infinity;
    for(const place of places){
      const dist=distance(pos.lat,pos.lon,place.lat,place.lon);
@@ -404,25 +688,9 @@ async function confirmObservation(p,status,button){
  posting=true;
  const labelEl=button.querySelector('span');
  button.disabled=true;
- let xp=0;
  try{
-   if(demo){
-     const now=Date.now(),same=demoRows.filter(x=>x.own&&x.place===p.id);
-     if(same.some(x=>states[x.status][1]===states[status][1]&&now-x.time<600000))throw Error(t('errPracticeDup'));
-     xp=same.some(x=>now-x.time<900000)?0:10;
-     demoRows.push({place:p.id,status,time:now,seq:demoRows.length+1,own:true,visitor:"practice-self",xp});
-     try{sessionStorage.setItem(demoKey,JSON.stringify(demoRows.filter(x=>x.own)))}catch{}
-   }else{
-     if(!ready){await refresh();if(!ready)throw Error(t('errBoardOffline'))}
-     if(labelEl)labelEl.textContent=t('checkingGps');
-     const position=await here();
-     if(labelEl)labelEl.textContent=t('confirming');
-     const r=await fetch('/api/report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({place:p.id,status,...position})});
-     const data=await r.json();if(!r.ok)throw Error(data.error||t('errSaveFailed'));
-     xp=data.xp;generation++;await refresh();
-   }
-   render();
-   toast(t('confirmedToast')+(xp?' · +'+xp+' XP':'')+' · '+p.name);
+   const res=await performReport(p,status,msg=>{if(labelEl)labelEl.textContent=msg});
+   showXpCelebration(p,status,res);
  }catch(e){
    button.disabled=false;
    if(labelEl)labelEl.textContent=t('confirmBtn');
@@ -455,18 +723,24 @@ $('#refreshbtn').onclick=async()=>{
  btn.classList.remove('is-spinning');
  if(!liveError)toast(t('boardUpdated'));
 };
-$('#locatebtn').onclick=()=>locateNearest();
+$('#tab-campusmap').onclick=()=>setMapView('campus');
+$('#tab-gmap').onclick=()=>setMapView('google');
+$('#locatebtn').onclick=()=>openGpsWelcome();
+$('#qs-close').onclick=closeQuickScreen;
 document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;if(filter!=='all'&&chosen.kind!==filter)chosen=places.find(p=>p.kind===filter);render()});
 $('#maptoggle').onclick=()=>{
  const button=$('#maptoggle');
- const card=button.closest('.mapcard');
+ const card=$('#mapcard');
  const open=button.getAttribute('aria-expanded')!=='true';
  button.setAttribute('aria-expanded',String(open));
  card.classList.toggle('collapsed',!open);
  button.querySelector('.maptoggle-label').textContent=open?t('hideMap'):t('showMap');
- if(open)requestAnimationFrame(()=>map.draw());
+ if(open){
+   if(mapView==='google')syncGoogleMap(chosen);
+   else requestAnimationFrame(()=>map.draw());
+ }
 };
-$('#quickreport').onclick=openSheet;
+$('#quickreport').onclick=()=>openQuickScreen(chosen);
 $('#rotate').onclick=()=>map.rotate();
 $('#bigger').onclick=()=>map.zoom(.14);
 $('#smaller').onclick=()=>map.zoom(-.14);
@@ -506,25 +780,11 @@ function here(){return new Promise((res,rej)=>{
 async function submit(p,status){
  if(posting)return;posting=true;const token=modalToken;
  const buttons=[...sheet.querySelectorAll('[data-status],#sendreport,#reportplace,#modalgps')];buttons.forEach(b=>b.disabled=true);
- const feedback=$('#feedback');let xp=0;
+ const feedback=$('#feedback');
  try{
-   if(demo){
-    const now=Date.now(),same=demoRows.filter(x=>x.own&&x.place===p.id);
-    if(same.some(x=>states[x.status][1]===states[status][1]&&now-x.time<600000))throw Error(t('errPracticeDup'));
-    xp=same.some(x=>now-x.time<900000)?0:10;demoRows.push({place:p.id,status,time:now,seq:demoRows.length+1,own:true,visitor:"practice-self",xp});
-    try{sessionStorage.setItem(demoKey,JSON.stringify(demoRows.filter(x=>x.own)))}catch{}
-   }else{
-    if(!ready){await refresh();if(!ready)throw Error(t('errBoardOffline'))}
-    feedback.textContent=t('checkingGps');const position=await here();
-    if(token!==modalToken)return;
-    feedback.textContent=t('savingReport');
-    const r=await fetch('/api/report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({place:p.id,status,...position})});
-    const data=await r.json();if(!r.ok)throw Error(data.error||t('errSaveFailed'));xp=data.xp;generation++;await refresh();
-   }
-   if(token===modalToken){
-     freshOnly=false;if(filter!=='all'&&filter!==p.kind)filter=p.kind;chosen=p;sheet.close();
-   }
-   render();toast((demo?t('practiceSaved'):t('updateShared'))+(xp?' · +'+xp+' XP':'')+' · '+p.name);
+   const res=await performReport(p,status,msg=>{if(token===modalToken)feedback.textContent=msg});
+   if(token===modalToken)sheet.close();
+   showXpCelebration(p,status,res);
  }catch(e){if(token===modalToken){feedback.textContent=e.message||t('tryAgain');$('#sendreport').textContent=t('tryAgain')}}
  finally{posting=false;buttons.forEach(b=>b.disabled=false)}
 }
@@ -532,4 +792,8 @@ async function submit(p,status){
 const linkedPlace=new URLSearchParams(location.search).get('place');
 chosen=places.find(p=>p.id===linkedPlace)||chosen;
 view=location.hash==='#journal'?'journal':'map';if(new URLSearchParams(location.search).get('demo')==='1')demo=true;
-render();refresh();setInterval(()=>{if(!document.hidden){if(demo)render();else refresh()}},10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+render();refresh();
+let alreadyOnboarded=false;
+try{alreadyOnboarded=sessionStorage.getItem(onboardKey)==='1'}catch{}
+if(view==='map'&&!alreadyOnboarded)openGpsWelcome();
+setInterval(()=>{if(!document.hidden){if(demo)render();else refresh()}},10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});

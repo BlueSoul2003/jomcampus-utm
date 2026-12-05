@@ -69,19 +69,18 @@
       <section id="mapview">
         <div class="workspace">
           <div class="focusplace">
-            <div class="mapcard">
+            <div class="mapcard" id="mapcard">
               <div class="mapbar">
                 <div class="mapbar-title">
-                  <span class="sceneicon"><i data-icon="map"></i></span>
-                  <span>
-                    <b id="maptitle">Campus map</b>
-                    <small id="mapsubtitle">Tap a pin or drag to rotate</small>
-                  </span>
+                  <div class="mapviewswitch" role="group" aria-label="Map view">
+                    <button type="button" id="tab-campusmap" class="maptab active" aria-pressed="true">Campus Map</button>
+                    <button type="button" id="tab-gmap" class="maptab" aria-pressed="false">Google Map</button>
+                  </div>
                 </div>
                 <div class="mapbar-actions">
-                  <button type="button" id="locatebtn" class="mapchip" aria-label="Find nearest campus place">
+                  <button type="button" id="locatebtn" class="mapchip" aria-label="Quick GPS check-in">
                     <i data-icon="target"></i>
-                    <span id="locatelabel">Near me</span>
+                    <span id="locatelabel">Check in</span>
                   </button>
                   <button type="button" id="maptoggle" class="mapchip" aria-controls="campusscene" aria-expanded="true">
                     <span class="maptoggle-label">Hide</span>
@@ -90,19 +89,24 @@
                 </div>
               </div>
               <div class="scene" id="campusscene">
-                <canvas id="model" aria-label="Rotatable 3D miniature of the UTM pilot area"></canvas>
-                <div id="pins"></div>
-                <div class="controlrow">
-                  <span class="mapkey" id="mapkey">
-                    <span class="keyitem"><i class="kdot ok"></i><span data-key="ok">Quiet</span></span>
-                    <span class="keyitem"><i class="kdot mix"></i><span data-key="mix">Mixed</span></span>
-                    <span class="keyitem"><i class="kdot warn"></i><span data-key="warn">Busy</span></span>
-                  </span>
-                  <div class="tools">
-                    <button type="button" id="rotate" title="Rotate map" aria-label="Rotate map"><i data-icon="rotate"></i></button>
-                    <button type="button" id="smaller" title="Zoom out" aria-label="Zoom out">−</button>
-                    <button type="button" id="bigger" title="Zoom in" aria-label="Zoom in">+</button>
+                <div class="tilewrap" id="tilewrap">
+                  <canvas id="model" aria-label="Interactive UTM Johor Bahru street map with live status pins"></canvas>
+                  <div id="pins"></div>
+                  <div class="controlrow">
+                    <span class="mapkey" id="mapkey">
+                      <span class="keyitem"><i class="kdot ok"></i><span data-key="ok">Quiet</span></span>
+                      <span class="keyitem"><i class="kdot mix"></i><span data-key="mix">Mixed</span></span>
+                      <span class="keyitem"><i class="kdot warn"></i><span data-key="warn">Busy</span></span>
+                    </span>
+                    <div class="tools">
+                      <button type="button" id="rotate" title="Reset map view" aria-label="Reset map view"><i data-icon="rotate"></i></button>
+                      <button type="button" id="smaller" title="Zoom out" aria-label="Zoom out">−</button>
+                      <button type="button" id="bigger" title="Zoom in" aria-label="Zoom in">+</button>
+                    </div>
                   </div>
+                </div>
+                <div class="gmapwrap" id="gmapwrap" hidden>
+                  <iframe id="gmapframe" title="Embedded Google Map of selected UTM location" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
                 </div>
               </div>
             </div>
@@ -155,6 +159,37 @@
     <button type="button" id="close" class="close" aria-label="Close">×</button>
     <div id="sheetbody"></div>
   </dialog>
+
+  <!-- Step 1 & 2: Entry GPS Notification & Location Confirmation Modal -->
+  <div id="gpsmodal" class="overlay-modal" role="dialog" aria-modal="true" aria-labelledby="gpsmodal-title" hidden>
+    <div class="gpscard" id="gpscard"></div>
+  </div>
+
+  <!-- Step 3: Full-Screen Button-Only Quick Update Page -->
+  <div id="quickscreen" class="full-screen quick-screen" role="dialog" aria-modal="true" aria-labelledby="qs-title" hidden>
+    <div class="qs-head">
+      <button type="button" id="qs-close" class="qs-back" aria-label="Back to map">← <span id="qs-backlabel">Map</span></button>
+      <div class="qs-placepill" id="qs-placepill"></div>
+    </div>
+    <div class="qs-body">
+      <div class="qs-intro">
+        <p class="qs-kicker" id="qs-kicker">One-tap live update</p>
+        <h2 id="qs-title">What’s it like right now?</h2>
+      </div>
+      <div class="qs-grid" id="qs-grid"></div>
+      <p class="qs-status" id="qs-status" role="status" hidden></p>
+    </div>
+  </div>
+
+  <!-- Step 4: Full-Screen XP Gain Celebration Overlay -->
+  <div id="xpscreen" class="full-screen xp-screen" role="dialog" aria-modal="true" aria-labelledby="xp-title" hidden>
+    <div class="xp-burst" aria-hidden="true">
+      <span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span>
+      <span class="spark s4"></span><span class="spark s5"></span><span class="spark s6"></span>
+      <span class="spark s7"></span><span class="spark s8"></span>
+    </div>
+    <div class="xp-content" id="xpcontent"></div>
+  </div>
 
   <div id="toast" role="status" hidden></div>
   <script type="module" src="/campus/app.mjs"></script>
