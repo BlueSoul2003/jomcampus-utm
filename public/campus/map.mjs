@@ -105,7 +105,12 @@ export function campusMap(canvas, overlay, choose){
       btn.style.left=px+'px';btn.style.top=py+'px';btn.onclick=()=>choose(p.id);overlay.append(btn);
     }
   }
-  let visibleIds=null;
+  let visibleIds=null, dragId=null, lastX=0;
+  canvas.addEventListener('pointerdown',e=>{if(e.button&&e.button!==0)return;dragId=e.pointerId;lastX=e.clientX;canvas.setPointerCapture?.(e.pointerId)});
+  canvas.addEventListener('pointermove',e=>{if(dragId!==e.pointerId)return;const dx=e.clientX-lastX;lastX=e.clientX;if(Math.abs(dx)>.4){angle+=dx*.012;draw()}});
+  const endDrag=e=>{if(dragId===e.pointerId){dragId=null;canvas.releasePointerCapture?.(e.pointerId)}};
+  canvas.addEventListener('pointerup',endDrag);
+  canvas.addEventListener('pointercancel',endDrag);
   new ResizeObserver(draw).observe(canvas);
   return {draw,select(id,cat,ids){if(selected===id&&filter===cat&&String(visibleIds)===String(ids))return;selected=id;filter=cat;visibleIds=ids;draw()},rotate(){angle+=Math.PI/2;draw()},zoom(d){zoom=Math.max(.78,Math.min(1.4,zoom+d));draw()}};
 }
