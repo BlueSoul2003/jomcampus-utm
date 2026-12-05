@@ -622,15 +622,15 @@ nav {
   transform: translate(-50%, -100%);
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  min-height: 34px;
-  padding: 4px 9px;
+  gap: 4px;
+  min-height: 28px;
+  padding: 3px 7px;
   border: 1.5px solid #826b58;
   border-radius: var(--r-pill);
   background: var(--surface);
   color: var(--ink);
   font-weight: 700;
-  font-size: 0.77rem;
+  font-size: 0.72rem;
   box-shadow: 0 2px 6px rgba(39, 30, 25, 0.18);
   pointer-events: auto;
 }
@@ -638,7 +638,7 @@ nav {
 .pin::after {
   content: "";
   position: absolute;
-  inset: -6px;
+  inset: -7px;
 }
 
 .pindot {
@@ -698,7 +698,10 @@ nav {
 }
 
 .pin.on {
-  z-index: 2;
+  z-index: 3;
+  min-height: 34px;
+  padding: 4px 10px;
+  font-size: 0.78rem;
   background: var(--ink);
   border-style: solid;
   border-color: var(--accent);
@@ -1093,6 +1096,26 @@ nav {
   background: var(--ink);
   color: var(--surface);
   box-shadow: var(--shadow-sm);
+}
+
+.searchwrap {
+  margin: 10px 0 0;
+}
+
+.searchinput {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 13px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.9rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.searchinput::placeholder {
+  color: var(--muted);
 }
 
 .freshfilter {
@@ -1804,7 +1827,27 @@ fieldset {
     font-size: 0.79rem;
   }
 
-  .freshfilter {
+  .searchwrap {
+  margin: 10px 0 0;
+}
+
+.searchinput {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 13px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.9rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.searchinput::placeholder {
+  color: var(--muted);
+}
+
+.freshfilter {
     min-height: 42px;
     margin: 10px 0;
     font-size: 0.81rem;
@@ -2181,8 +2224,11 @@ fieldset {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
-  margin: 0 0 14px;
+  margin: 10px 0 14px;
+  max-height: 44dvh;
+  overflow: auto;
   text-align: left;
+  padding-right: 2px;
 }
 
 .gps-pick-item {

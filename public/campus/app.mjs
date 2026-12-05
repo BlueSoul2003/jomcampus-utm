@@ -42,7 +42,9 @@ const I18N={
   status:{quiet:'Quiet',busy:'Busy',open:'Open',closed:'Closed',spaces:'Spaces available',full:'Full'},
   desc:{quiet:'< 5 min wait',busy:'> 15 min wait',open:'Serving now',closed:'Not serving',spaces:'Open bays visible',full:'No bays left'},
   dim:{crowd:'Crowd',service:'Opening',parking:'Parking'},
-  group:{'Food court':'Food court','Coffee outlet':'Coffee outlet','Parking zone':'Parking zone'},
+  group:{'Food court':'Food court','Coffee outlet':'Coffee outlet','Restaurant':'Restaurant','Parking zone':'Parking zone'},
+  searchPlaceholder:'Search Arked, cafe, or parking (e.g. Meranti, N28, PSZ)…',
+  noSearchTitle:'No matching places',noSearchBody:'Try another keyword or clear your search filter.',clearSearch:'Clear search',
   differ:'reports differ',matching:'matching reports',recentReps:'recent reports',
   unconfirmed:'One report · Unconfirmed',needsUpdate:'Needs update',loading:'Loading',unavailable:'Unavailable',
   tapToUpdate:'Tap to view or share an update',checkingLatest:'Checking latest student reports…',reconnectDemo:'Reconnect or try Demo',
@@ -99,7 +101,9 @@ const I18N={
   status:{quiet:'Lengang',busy:'Sesak',open:'Buka',closed:'Tutup',spaces:'Ada parkir',full:'Penuh'},
   desc:{quiet:'Tunggu < 5 min',busy:'Tunggu > 15 min',open:'Sedang beroperasi',closed:'Tidak beroperasi',spaces:'Petak kosong ada',full:'Tiada petak kosong'},
   dim:{crowd:'Orang ramai',service:'Operasi',parking:'Parkir'},
-  group:{'Food court':'Medan selera','Coffee outlet':'Kedai kopi','Parking zone':'Zon parkir'},
+  group:{'Food court':'Medan selera','Coffee outlet':'Kedai kopi','Restaurant':'Restoran','Parking zone':'Zon parkir'},
+  searchPlaceholder:'Cari Arked, kafe, atau parkir (cth. Meranti, N28, PSZ)…',
+  noSearchTitle:'Tiada lokasi sepadan',noSearchBody:'Cuba kata kunci lain atau padam carian.',clearSearch:'Padam carian',
   differ:'laporan berbeza',matching:'laporan sepadan',recentReps:'laporan terkini',
   unconfirmed:'1 laporan · Belum disahkan',needsUpdate:'Perlu kemas kini',loading:'Memuatkan',unavailable:'Tidak tersedia',
   tapToUpdate:'Ketik untuk lihat atau kongsi status',checkingLatest:'Menyemak laporan pelajar terkini…',reconnectDemo:'Sambung semula atau cuba Demo',
@@ -156,7 +160,9 @@ const I18N={
   status:{quiet:'人少',busy:'人多',open:'营业中',closed:'已打烊',spaces:'有空位',full:'已满'},
   desc:{quiet:'排队 < 5 分钟',busy:'排队 > 15 分钟',open:'正常开放',closed:'暂停营业',spaces:'可见空车位',full:'暂无空位'},
   dim:{crowd:'人流',service:'营业',parking:'车位'},
-  group:{'Food court':'食堂','Coffee outlet':'咖啡店','Parking zone':'停车区'},
+  group:{'Food court':'食堂','Coffee outlet':'咖啡店','Restaurant':'餐厅','Parking zone':'停车区'},
+  searchPlaceholder:'搜索食堂、咖啡店或停车场（如 Meranti、N28、PSZ）…',
+  noSearchTitle:'没有找到匹配地点',noSearchBody:'请换个关键词或清空搜索条件。',clearSearch:'清空搜索',
   differ:'上报存在分歧',matching:'条一致上报',recentReps:'条近期上报',
   unconfirmed:'1 条上报 · 待交叉确认',needsUpdate:'待更新',loading:'加载中',unavailable:'暂不可用',
   tapToUpdate:'点击查看详情或上报实况',checkingLatest:'正在读取最新实况…',reconnectDemo:'重连网络或切换 Demo',
@@ -209,13 +215,25 @@ const rankTitle=level=>{const list=I18N[lang].ranks;return list[Math.min(list.le
 
 const blank=()=>({live:{},recent:[],me:profile(0,[],0)});
 let board=blank(),liveError='',demo=false,filter='all',chosen=places[0],view='map',generation=0,posting=false,timer;
-let freshOnly=false, mapView='campus', gmapLoadedFor=null;
+let freshOnly=false, searchQuery='', mapView='campus', gmapLoadedFor=null;
 let ready=false, pendingRead=null, modalToken=0;
 let lastGpsFix=null, activeQuickPlace=null;
 const map=campusMap($('#model'),$('#pins'),id=>selectPlace(id));
 
 let sampleTime=Date.now();
-const starter=[['meranti','quiet',2],['meranti','open',3],['cengal','busy',4],['richiamo','open',9],['zus','quiet',3],['ktf','spaces',2],['meranti','quiet',1],['cengal','quiet',3],['ktf','spaces',1]];
+const starter=[
+ ['meranti','quiet',2],['meranti','quiet',1],['meranti','open',3],
+ ['cengal','busy',4],['cengal','quiet',3],
+ ['richiamo','open',9],['zus','quiet',3],['tealive-meranti','open',4],
+ ['angkasa','quiet',3],['angkasa','quiet',2],
+ ['p19-cafe','busy',3],['p19-cafe','busy',1],
+ ['heandshe','quiet',2],['lestari','open',4],
+ ['ktf','spaces',2],['ktf','spaces',1],
+ ['park-l50','full',2],['park-l50','full',1],
+ ['park-psz','full',3],
+ ['park-n28','spaces',2],['park-n28','spaces',1],
+ ['park-p19','spaces',3]
+];
 const demoRows=starter.map(([place,status,min],i)=>({place,status,time:sampleTime-min*60000,seq:i+1,visitor:"sample-"+i,own:false,xp:0}));
 const demoKey='jomcampus-practice-v1';
 try{
@@ -320,6 +338,7 @@ function updateStaticCopy(){
  $('[data-key="mix"]').textContent=t('keyMix');
  $('[data-key="warn"]').textContent=t('keyWarn');
  $('#placesheading').textContent=t('placesHeading');
+ $('#placesearch').placeholder=t('searchPlaceholder');
  $('[data-filter="all"]').textContent=t('filterAll');
  $('[data-filter="food"] span').textContent=t('filterFood');
  $('[data-filter="parking"] span').textContent=t('filterParking');
@@ -348,7 +367,13 @@ function render(){
  $('#pagetitle').textContent=view==='map'?t('guideTitle'):t('journalTitle');
 
  if(view==='journal'){renderJournal();return}
- const list=places.filter(place=>(filter==='all'||place.kind===filter)&&(!freshOnly||matchesNow(place,board.live)));
+ const q=searchQuery.trim().toLowerCase();
+ const list=places.filter(place=>{
+   if(filter!=='all'&&place.kind!==filter)return false;
+   if(freshOnly&&!matchesNow(place,board.live))return false;
+   if(q&&!(place.name+' '+place.area+' '+place.group+' '+groupLabel(place.group)).toLowerCase().includes(q))return false;
+   return true;
+ });
  if(list.length&&!list.some(place=>place.id===chosen.id))chosen=list[0];
  const p=chosen;
  $('#dockplace').textContent=p.name;
@@ -376,8 +401,13 @@ function render(){
    d.querySelector('.detailfoot').append(links);
  }else{
    d.className='no-match';
-   d.innerHTML='<h2>'+t('noMatchesTitle')+'</h2><p>'+t('noMatchesBody')+'</p><button class="action" id="resetmatches">'+t('showAllPlaces')+'</button>';
-   $('#resetmatches').onclick=()=>{freshOnly=false;render()};
+   if(q){
+     d.innerHTML='<h2>'+t('noSearchTitle')+'</h2><p>'+t('noSearchBody')+'</p><button class="action" id="resetmatches">'+t('clearSearch')+'</button>';
+     $('#resetmatches').onclick=()=>{searchQuery='';$('#placesearch').value='';render()};
+   }else{
+     d.innerHTML='<h2>'+t('noMatchesTitle')+'</h2><p>'+t('noMatchesBody')+'</p><button class="action" id="resetmatches">'+t('showAllPlaces')+'</button>';
+     $('#resetmatches').onclick=()=>{freshOnly=false;render()};
+   }
  }
  $('#freshonly').checked=freshOnly;
  $('#freshlabel').textContent=filter==='parking'?t('freshPark'):filter==='food'?t('freshFood'):t('freshAll');
@@ -420,7 +450,8 @@ function renderJournal(){
  const countLine=lang==='zh'
    ? (m.count+' '+t('sharedUpdates')+' · '+covered+t('ofPlaces')+places.length+' '+t('placesFresh')+' '+(demo?t('practiceJournal'):t('browserProgress')))
    : (m.count+' '+t('sharedUpdates')+' · '+covered+' '+t('ofPlaces')+' '+places.length+' '+t('placesFresh')+' '+(demo?t('practiceJournal'):t('browserProgress')));
- $('#journal').innerHTML='<article><div class="eyebrow">'+t('journalEyebrow')+'</div><h2>'+t('levelPrefix')+' '+m.level+' · '+rankTitle(m.level)+'</h2><p class="copy">'+xpLine+'</p><div class="progress"><div style="width:'+(m.xp%50)*2+'%"></div></div><p class="mini">'+countLine+'</p></article><article><div class="eyebrow">'+t('stampsEyebrow')+'</div><h2>'+t('stampsTitle')+'</h2><p class="copy">'+t('stampsCopy')+'</p><div class="stampgrid">'+places.map(p=>'<div class="stamp '+(m.stampIds.includes(p.id)?'earned':'')+'"><span class="stampicon">'+icon(p)+'</span><div><b>'+p.name+'</b><small>'+(m.stampIds.includes(p.id)?t('collected'):t('toDiscover'))+'</small></div></div>').join('')+'</div></article>';
+ const orderedStamps=[...places].sort((a,b)=>Number(m.stampIds.includes(b.id))-Number(m.stampIds.includes(a.id)));
+ $('#journal').innerHTML='<article><div class="eyebrow">'+t('journalEyebrow')+'</div><h2>'+t('levelPrefix')+' '+m.level+' · '+rankTitle(m.level)+'</h2><p class="copy">'+xpLine+'</p><div class="progress"><div style="width:'+(m.xp%50)*2+'%"></div></div><p class="mini">'+countLine+'</p></article><article><div class="eyebrow">'+t('stampsEyebrow')+' · '+m.stampIds.length+'/'+places.length+'</div><h2>'+t('stampsTitle')+'</h2><p class="copy">'+t('stampsCopy')+'</p><div class="stampgrid">'+orderedStamps.map(p=>'<div class="stamp '+(m.stampIds.includes(p.id)?'earned':'')+'"><span class="stampicon">'+icon(p)+'</span><div><b>'+p.name+'</b><small>'+(m.stampIds.includes(p.id)?t('collected'):t('toDiscover'))+'</small></div></div>').join('')+'</div></article>';
 }
 
 /* =========================================================================
@@ -492,17 +523,25 @@ function showGpsConfirm(place,distMeters){
 
 function showGpsPicker(){
  const card=$('#gpscard');
- card.innerHTML='<div class="eyebrow">'+t('gpsWelcomeEyebrow')+'</div><h2 id="gpsmodal-title">'+t('gpsPickTitle')+'</h2><p class="gps-desc">'+t('gpsPickDesc')+'</p><div class="gps-picker">'+places.map(p=>'<button type="button" class="gps-pick-item" data-pick-place="'+p.id+'"><b>'+p.name+'</b><small>'+groupLabel(p.group)+' · '+p.area+'</small></button>').join('')+'</div><button type="button" id="gps-cancel-pick" class="gps-ghost">'+t('gpsBrowseBtn')+'</button>';
+ card.innerHTML='<div class="eyebrow">'+t('gpsWelcomeEyebrow')+'</div><h2 id="gpsmodal-title">'+t('gpsPickTitle')+'</h2><p class="gps-desc">'+t('gpsPickDesc')+'</p><input id="gps-pick-search" type="search" class="searchinput" placeholder="'+t('searchPlaceholder')+'" autocomplete="off"><div class="gps-picker" id="gps-picker-list"></div><button type="button" id="gps-cancel-pick" class="gps-ghost">'+t('gpsBrowseBtn')+'</button>';
  $('#gpsmodal').hidden=false;
- card.querySelectorAll('[data-pick-place]').forEach(btn=>{
-   btn.onclick=()=>{
-     const p=places.find(x=>x.id===btn.dataset.pickPlace)||places[0];
-     chosen=p;
-     render();
-     closeGpsModal();
-     openQuickScreen(p);
-   };
- });
+ const renderList=(term='')=>{
+   const q=term.trim().toLowerCase();
+   const items=places.filter(p=>!q||(p.name+' '+p.area+' '+p.group+' '+groupLabel(p.group)).toLowerCase().includes(q));
+   const box=$('#gps-picker-list');
+   box.innerHTML=items.map(p=>'<button type="button" class="gps-pick-item" data-pick-place="'+p.id+'"><b>'+p.name+'</b><small>'+groupLabel(p.group)+' · '+p.area+'</small></button>').join('');
+   box.querySelectorAll('[data-pick-place]').forEach(btn=>{
+     btn.onclick=()=>{
+       const p=places.find(x=>x.id===btn.dataset.pickPlace)||places[0];
+       chosen=p;
+       render();
+       closeGpsModal();
+       openQuickScreen(p);
+     };
+   });
+ };
+ renderList();
+ $('#gps-pick-search').oninput=e=>renderList(e.target.value);
  $('#gps-cancel-pick').onclick=closeGpsModal;
 }
 
@@ -699,6 +738,7 @@ async function confirmObservation(p,status,button){
 }
 
 $('#freshonly').onchange=e=>{freshOnly=e.target.checked;render()};
+$('#placesearch').oninput=e=>{searchQuery=e.target.value;render()};
 function selectPlace(id){chosen=places.find(p=>p.id===id)||chosen;render()}
 function switchMode(value){if(posting||demo===value)return;demo=value;generation++;ready=false;liveError='';board=value?practice():blank();render();if(!demo)refresh()}
 function switchView(v){view=v;history.replaceState(null,'','#'+v);render()}

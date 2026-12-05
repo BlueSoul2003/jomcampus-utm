@@ -3,14 +3,15 @@
 import {places} from './catalog.mjs';
 
 const TILE_SIZE = 256;
-const DEFAULT_CENTER = [1.5597, 103.6352];
-const DEFAULT_ZOOM = 15.35;
+const DEFAULT_CENTER = [1.5608, 103.6368];
+const DEFAULT_ZOOM = 14.35;
 
 // Subtle screen-space offsets (px) at wide zoom so close Arked Meranti outlets stay distinct.
 const CLUSTER_OFFSET = {
-  meranti: [0, -14],
-  richiamo: [-22, 14],
-  zus: [22, 14]
+  meranti: [0, -16],
+  richiamo: [-26, 12],
+  zus: [2, 22],
+  'tealive-meranti': [28, 10]
 };
 
 function latLonToWorld(lat, lon, z) {
@@ -241,7 +242,6 @@ export function campusMap(canvas, overlay, choose) {
       if (changedSelection && id) {
         const target = places.find(p => p.id === id);
         if (target) {
-          // Gently pan toward newly selected place if outside central viewport
           centerLat = target.lat;
           centerLon = target.lon;
           if (zoom < 15.6) zoom = 15.8;
@@ -261,7 +261,7 @@ export function campusMap(canvas, overlay, choose) {
       draw();
     },
     zoom(delta) {
-      zoom = Math.max(14.2, Math.min(18, zoom + (delta > 0 ? 0.7 : -0.7)));
+      zoom = Math.max(13.8, Math.min(18, zoom + (delta > 0 ? 0.7 : -0.7)));
       draw();
     }
   };

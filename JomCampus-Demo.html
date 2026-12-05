@@ -634,15 +634,15 @@ nav {
   transform: translate(-50%, -100%);
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  min-height: 34px;
-  padding: 4px 9px;
+  gap: 4px;
+  min-height: 28px;
+  padding: 3px 7px;
   border: 1.5px solid #826b58;
   border-radius: var(--r-pill);
   background: var(--surface);
   color: var(--ink);
   font-weight: 700;
-  font-size: 0.77rem;
+  font-size: 0.72rem;
   box-shadow: 0 2px 6px rgba(39, 30, 25, 0.18);
   pointer-events: auto;
 }
@@ -650,7 +650,7 @@ nav {
 .pin::after {
   content: "";
   position: absolute;
-  inset: -6px;
+  inset: -7px;
 }
 
 .pindot {
@@ -710,7 +710,10 @@ nav {
 }
 
 .pin.on {
-  z-index: 2;
+  z-index: 3;
+  min-height: 34px;
+  padding: 4px 10px;
+  font-size: 0.78rem;
   background: var(--ink);
   border-style: solid;
   border-color: var(--accent);
@@ -1105,6 +1108,26 @@ nav {
   background: var(--ink);
   color: var(--surface);
   box-shadow: var(--shadow-sm);
+}
+
+.searchwrap {
+  margin: 10px 0 0;
+}
+
+.searchinput {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 13px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.9rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.searchinput::placeholder {
+  color: var(--muted);
 }
 
 .freshfilter {
@@ -1816,7 +1839,27 @@ fieldset {
     font-size: 0.79rem;
   }
 
-  .freshfilter {
+  .searchwrap {
+  margin: 10px 0 0;
+}
+
+.searchinput {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 13px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.9rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.searchinput::placeholder {
+  color: var(--muted);
+}
+
+.freshfilter {
     min-height: 42px;
     margin: 10px 0;
     font-size: 0.81rem;
@@ -2193,8 +2236,11 @@ fieldset {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
-  margin: 0 0 14px;
+  margin: 10px 0 14px;
+  max-height: 44dvh;
+  overflow: auto;
   text-align: left;
+  padding-right: 2px;
 }
 
 .gps-pick-item {
@@ -2746,12 +2792,15 @@ fieldset {
 
           <section class="directory">
             <div class="sectiontop">
-              <h2><span id="placesheading">Places</span> <span id="placecount" class="countpill">6</span></h2>
+              <h2><span id="placesheading">Places</span> <span id="placecount" class="countpill">31</span></h2>
               <div class="filters" aria-label="Filter places">
                 <button type="button" data-filter="all" aria-pressed="true">All</button>
                 <button type="button" data-filter="food"><i data-icon="food"></i><span>Food</span></button>
                 <button type="button" data-filter="parking"><i data-icon="parking"></i><span>Parking</span></button>
               </div>
+            </div>
+            <div class="searchwrap">
+              <input id="placesearch" type="search" class="searchinput" placeholder="Search Arked, cafe, or parking…" autocomplete="off" aria-label="Search UTM places">
             </div>
             <label class="freshfilter">
               <input id="freshonly" type="checkbox">
@@ -2822,14 +2871,44 @@ fieldset {
   </div>
 
   <div id="toast" role="status" hidden></div>
-  <script type="module">const campus = { id: 'utm-jb', name: 'UTM Johor Bahru', lat: 1.55965, lon: 103.63379 };
+  <script type="module">const campus = { id: 'utm-jb', name: 'UTM Johor Bahru', lat: 1.5608, lon: 103.6368 };
 const places = [
-  {id:'meranti', name:'Arked Meranti', group:'Food court', kind:'food', area:'Meranti', lat:1.55965, lon:103.63379, model:'hall', pin:[-3,0], color:'#e47c58'},
-  {id:'cengal', name:'Arked Cengal', group:'Food court', kind:'food', area:'Jalan Cengal', lat:1.5617705, lon:103.6321319, model:'cengal', pin:[0,-3.4], color:'#7686c6'},
-  {id:'richiamo', name:'Richiamo Coffee', group:'Coffee outlet', kind:'food', area:'Arked Meranti', lat:1.55959, lon:103.63371, model:'cafe', pin:[-1.7,1.7], color:'#b98266'},
-  {id:'zus', name:'ZUS Coffee', group:'Coffee outlet', kind:'food', area:'Arked Meranti', lat:1.55959, lon:103.63386, model:'zus', pin:[0.4,2], color:'#537fbd'},
-  {id:'lestari', name:'Arked Lestari', group:'Food court', kind:'food', area:'K9 / K10', lat:1.5593943, lon:103.6486627, model:'lestari', pin:[3.4,-0.8], color:'#dfa260'},
-  {id:'ktf', name:'KTF H16–H18', group:'Parking zone', kind:'parking', area:'Kolej Tun Fatimah', lat:1.558342, lon:103.629063, model:'parking', pin:[-3.6,-2.7], color:'#9da4ba'}
+  // Core pilot venues (indices 0..5 preserved for test & live-data compatibility)
+  {id:'meranti', name:'Arked Meranti', group:'Food court', kind:'food', area:'Jalan Meranti', lat:1.55965, lon:103.63379, color:'#b23b1e'},
+  {id:'cengal', name:'Arked Cengal', group:'Food court', kind:'food', area:'Jalan Cengal', lat:1.5617705, lon:103.6321319, color:'#7686c6'},
+  {id:'richiamo', name:'Richiamo Coffee', group:'Coffee outlet', kind:'food', area:'Arked Meranti', lat:1.55959, lon:103.63371, color:'#b98266'},
+  {id:'zus', name:'ZUS Coffee', group:'Coffee outlet', kind:'food', area:'Arked Meranti', lat:1.55959, lon:103.63386, color:'#537fbd'},
+  {id:'lestari', name:'Arked Lestari', group:'Food court', kind:'food', area:'K9 / K10 (UA4)', lat:1.5593943, lon:103.6486627, color:'#dfa260'},
+  {id:'ktf', name:'KTF H16–H18', group:'Parking zone', kind:'parking', area:'Kolej Tun Fatimah', lat:1.558342, lon:103.629063, color:'#9da4ba'},
+
+  // Whole-campus UTM Arkeds, Cafes & Restaurants (verified OSM coordinates)
+  {id:'angkasa', name:'Arked Angkasa', group:'Food court', kind:'food', area:'KTDI / Angkasa', lat:1.566852, lon:103.634596, color:'#a84b36'},
+  {id:'kdse-arked', name:'Arked KDSE', group:'Food court', kind:'food', area:'Kolej Datin Seri Endon', lat:1.567326, lon:103.624624, color:'#c97c4b'},
+  {id:'merbau', name:'Arked Merbau', group:'Food court', kind:'food', area:'KTHO / Jalan Merbau', lat:1.562939, lon:103.631827, color:'#8a5e4b'},
+  {id:'p19-cafe', name:'P19 Cafe Area', group:'Food court', kind:'food', area:'Blok P19 / FKE', lat:1.558953, lon:103.641445, color:'#c26d52'},
+  {id:'tealive-meranti', name:'Tealive (Meranti)', group:'Coffee outlet', kind:'food', area:'Arked Meranti', lat:1.559701, lon:103.633967, color:'#7C1D3A'},
+  {id:'heandshe', name:'He & She Coffee', group:'Coffee outlet', kind:'food', area:'PSZ Library', lat:1.559796, lon:103.637212, color:'#6d5347'},
+  {id:'toksu', name:'Toksu Cafe', group:'Restaurant', kind:'food', area:'FABU / Central', lat:1.559222, lon:103.635211, color:'#b87643'},
+  {id:'paklah', name:'Pak Lah Cafe', group:'Restaurant', kind:'food', area:'Kolej Perdana', lat:1.557823, lon:103.648316, color:'#c4844e'},
+  {id:'cafe-u7', name:'Cafe U7', group:'Restaurant', kind:'food', area:'Kolej Perdana (U7)', lat:1.559135, lon:103.647725, color:'#9c6848'},
+  {id:'hotmeal-krp', name:'Hot Meal Ba (KRP)', group:'Restaurant', kind:'food', area:'Kolej Rahman Putra', lat:1.560171, lon:103.631543, color:'#b2553a'},
+  {id:'warisan-tomok', name:'Warisan Tomok', group:'Restaurant', kind:'food', area:'Kolej Tun Razak', lat:1.562413, lon:103.628906, color:'#a86c3d'},
+
+  // Whole-campus UTM Parking Zones (verified OSM coordinates)
+  {id:'park-l50', name:'Parking L50', group:'Parking zone', kind:'parking', area:'Lecture Complex L50', lat:1.56111, lon:103.633998, color:'#7a859e'},
+  {id:'park-b11', name:'Parking B11', group:'Parking zone', kind:'parking', area:'FABU / Lingkaran Ilmu', lat:1.558495, lon:103.634871, color:'#7a859e'},
+  {id:'park-psz', name:'Parking PSZ (Library)', group:'Parking zone', kind:'parking', area:'Sultanah Zanariah Library', lat:1.559474, lon:103.636963, color:'#7a859e'},
+  {id:'park-dsi', name:'Parking DSI', group:'Parking zone', kind:'parking', area:'Dewan Sultan Iskandar', lat:1.559212, lon:103.638749, color:'#7a859e'},
+  {id:'park-p19', name:'P19 / Solar Garage', group:'Parking zone', kind:'parking', area:'Blok P19 / FKE', lat:1.559897, lon:103.642048, color:'#7a859e'},
+  {id:'park-n24', name:'Parking N24', group:'Parking zone', kind:'parking', area:'Dewan Kuliah N24', lat:1.563126, lon:103.639261, color:'#7a859e'},
+  {id:'park-n28', name:'Parking N28 (Computing)', group:'Parking zone', kind:'parking', area:'Faculty of Computing', lat:1.56415, lon:103.638103, color:'#7a859e'},
+  {id:'park-resak', name:'Dataran Resak Parking', group:'Parking zone', kind:'parking', area:'Resak / N28 West', lat:1.564242, lon:103.635803, color:'#7a859e'},
+  {id:'park-h25', name:'H25 Parking Lot', group:'Parking zone', kind:'parking', area:'KTF / KRP', lat:1.561048, lon:103.63019, color:'#7a859e'},
+  {id:'park-j01', name:'J01 Parking Lot', group:'Parking zone', kind:'parking', area:'Kolej Tun Razak', lat:1.560024, lon:103.627511, color:'#7a859e'},
+  {id:'park-kdse', name:'KDSE Car Park', group:'Parking zone', kind:'parking', area:'Kolej Datin Seri Endon', lat:1.566058, lon:103.626205, color:'#7a859e'},
+  {id:'park-przs', name:'PRZS Parking Lot', group:'Parking zone', kind:'parking', area:'Kolej 9 & 10 / PRZS', lat:1.563686, lon:103.650807, color:'#7a859e'},
+  {id:'park-cd', name:'Car Parking C / D', group:'Parking zone', kind:'parking', area:'Academic South', lat:1.555849, lon:103.638644, color:'#7a859e'},
+  {id:'park-cp1', name:'Car Park 1 (South)', group:'Parking zone', kind:'parking', area:'FKM / South Gate', lat:1.555024, lon:103.633775, color:'#7a859e'}
 ];
 const states = {quiet:['Quiet','crowd'],busy:['Busy','crowd'],open:['Open','service'],closed:['Closed','service'],spaces:['Spaces available','parking'],full:['Full','parking']};
 const ttl = {crowd:20,service:60,parking:10};
@@ -2908,14 +2987,15 @@ function placeURL(origin, id, practice = false) {
 // and graceful offline vector road fallback.
 
 const TILE_SIZE = 256;
-const DEFAULT_CENTER = [1.5597, 103.6352];
-const DEFAULT_ZOOM = 15.35;
+const DEFAULT_CENTER = [1.5608, 103.6368];
+const DEFAULT_ZOOM = 14.35;
 
 // Subtle screen-space offsets (px) at wide zoom so close Arked Meranti outlets stay distinct.
 const CLUSTER_OFFSET = {
-  meranti: [0, -14],
-  richiamo: [-22, 14],
-  zus: [22, 14]
+  meranti: [0, -16],
+  richiamo: [-26, 12],
+  zus: [2, 22],
+  'tealive-meranti': [28, 10]
 };
 
 function latLonToWorld(lat, lon, z) {
@@ -3146,7 +3226,6 @@ function campusMap(canvas, overlay, choose) {
       if (changedSelection && id) {
         const target = places.find(p => p.id === id);
         if (target) {
-          // Gently pan toward newly selected place if outside central viewport
           centerLat = target.lat;
           centerLon = target.lon;
           if (zoom < 15.6) zoom = 15.8;
@@ -3166,7 +3245,7 @@ function campusMap(canvas, overlay, choose) {
       draw();
     },
     zoom(delta) {
-      zoom = Math.max(14.2, Math.min(18, zoom + (delta > 0 ? 0.7 : -0.7)));
+      zoom = Math.max(13.8, Math.min(18, zoom + (delta > 0 ? 0.7 : -0.7)));
       draw();
     }
   };
@@ -3213,7 +3292,9 @@ const I18N={
   status:{quiet:'Quiet',busy:'Busy',open:'Open',closed:'Closed',spaces:'Spaces available',full:'Full'},
   desc:{quiet:'< 5 min wait',busy:'> 15 min wait',open:'Serving now',closed:'Not serving',spaces:'Open bays visible',full:'No bays left'},
   dim:{crowd:'Crowd',service:'Opening',parking:'Parking'},
-  group:{'Food court':'Food court','Coffee outlet':'Coffee outlet','Parking zone':'Parking zone'},
+  group:{'Food court':'Food court','Coffee outlet':'Coffee outlet','Restaurant':'Restaurant','Parking zone':'Parking zone'},
+  searchPlaceholder:'Search Arked, cafe, or parking (e.g. Meranti, N28, PSZ)…',
+  noSearchTitle:'No matching places',noSearchBody:'Try another keyword or clear your search filter.',clearSearch:'Clear search',
   differ:'reports differ',matching:'matching reports',recentReps:'recent reports',
   unconfirmed:'One report · Unconfirmed',needsUpdate:'Needs update',loading:'Loading',unavailable:'Unavailable',
   tapToUpdate:'Tap to view or share an update',checkingLatest:'Checking latest student reports…',reconnectDemo:'Reconnect or try Demo',
@@ -3270,7 +3351,9 @@ const I18N={
   status:{quiet:'Lengang',busy:'Sesak',open:'Buka',closed:'Tutup',spaces:'Ada parkir',full:'Penuh'},
   desc:{quiet:'Tunggu < 5 min',busy:'Tunggu > 15 min',open:'Sedang beroperasi',closed:'Tidak beroperasi',spaces:'Petak kosong ada',full:'Tiada petak kosong'},
   dim:{crowd:'Orang ramai',service:'Operasi',parking:'Parkir'},
-  group:{'Food court':'Medan selera','Coffee outlet':'Kedai kopi','Parking zone':'Zon parkir'},
+  group:{'Food court':'Medan selera','Coffee outlet':'Kedai kopi','Restaurant':'Restoran','Parking zone':'Zon parkir'},
+  searchPlaceholder:'Cari Arked, kafe, atau parkir (cth. Meranti, N28, PSZ)…',
+  noSearchTitle:'Tiada lokasi sepadan',noSearchBody:'Cuba kata kunci lain atau padam carian.',clearSearch:'Padam carian',
   differ:'laporan berbeza',matching:'laporan sepadan',recentReps:'laporan terkini',
   unconfirmed:'1 laporan · Belum disahkan',needsUpdate:'Perlu kemas kini',loading:'Memuatkan',unavailable:'Tidak tersedia',
   tapToUpdate:'Ketik untuk lihat atau kongsi status',checkingLatest:'Menyemak laporan pelajar terkini…',reconnectDemo:'Sambung semula atau cuba Demo',
@@ -3327,7 +3410,9 @@ const I18N={
   status:{quiet:'人少',busy:'人多',open:'营业中',closed:'已打烊',spaces:'有空位',full:'已满'},
   desc:{quiet:'排队 < 5 分钟',busy:'排队 > 15 分钟',open:'正常开放',closed:'暂停营业',spaces:'可见空车位',full:'暂无空位'},
   dim:{crowd:'人流',service:'营业',parking:'车位'},
-  group:{'Food court':'食堂','Coffee outlet':'咖啡店','Parking zone':'停车区'},
+  group:{'Food court':'食堂','Coffee outlet':'咖啡店','Restaurant':'餐厅','Parking zone':'停车区'},
+  searchPlaceholder:'搜索食堂、咖啡店或停车场（如 Meranti、N28、PSZ）…',
+  noSearchTitle:'没有找到匹配地点',noSearchBody:'请换个关键词或清空搜索条件。',clearSearch:'清空搜索',
   differ:'上报存在分歧',matching:'条一致上报',recentReps:'条近期上报',
   unconfirmed:'1 条上报 · 待交叉确认',needsUpdate:'待更新',loading:'加载中',unavailable:'暂不可用',
   tapToUpdate:'点击查看详情或上报实况',checkingLatest:'正在读取最新实况…',reconnectDemo:'重连网络或切换 Demo',
@@ -3380,13 +3465,25 @@ const rankTitle=level=>{const list=I18N[lang].ranks;return list[Math.min(list.le
 
 const blank=()=>({live:{},recent:[],me:profile(0,[],0)});
 let board=blank(),liveError='',demo=false,filter='all',chosen=places[0],view='map',generation=0,posting=false,timer;
-let freshOnly=false, mapView='campus', gmapLoadedFor=null;
+let freshOnly=false, searchQuery='', mapView='campus', gmapLoadedFor=null;
 let ready=false, pendingRead=null, modalToken=0;
 let lastGpsFix=null, activeQuickPlace=null;
 const map=campusMap($('#model'),$('#pins'),id=>selectPlace(id));
 
 let sampleTime=Date.now();
-const starter=[['meranti','quiet',2],['meranti','open',3],['cengal','busy',4],['richiamo','open',9],['zus','quiet',3],['ktf','spaces',2],['meranti','quiet',1],['cengal','quiet',3],['ktf','spaces',1]];
+const starter=[
+ ['meranti','quiet',2],['meranti','quiet',1],['meranti','open',3],
+ ['cengal','busy',4],['cengal','quiet',3],
+ ['richiamo','open',9],['zus','quiet',3],['tealive-meranti','open',4],
+ ['angkasa','quiet',3],['angkasa','quiet',2],
+ ['p19-cafe','busy',3],['p19-cafe','busy',1],
+ ['heandshe','quiet',2],['lestari','open',4],
+ ['ktf','spaces',2],['ktf','spaces',1],
+ ['park-l50','full',2],['park-l50','full',1],
+ ['park-psz','full',3],
+ ['park-n28','spaces',2],['park-n28','spaces',1],
+ ['park-p19','spaces',3]
+];
 const demoRows=starter.map(([place,status,min],i)=>({place,status,time:sampleTime-min*60000,seq:i+1,visitor:"sample-"+i,own:false,xp:0}));
 const demoKey='jomcampus-practice-v1';
 try{
@@ -3491,6 +3588,7 @@ function updateStaticCopy(){
  $('[data-key="mix"]').textContent=t('keyMix');
  $('[data-key="warn"]').textContent=t('keyWarn');
  $('#placesheading').textContent=t('placesHeading');
+ $('#placesearch').placeholder=t('searchPlaceholder');
  $('[data-filter="all"]').textContent=t('filterAll');
  $('[data-filter="food"] span').textContent=t('filterFood');
  $('[data-filter="parking"] span').textContent=t('filterParking');
@@ -3519,7 +3617,13 @@ function render(){
  $('#pagetitle').textContent=view==='map'?t('guideTitle'):t('journalTitle');
 
  if(view==='journal'){renderJournal();return}
- const list=places.filter(place=>(filter==='all'||place.kind===filter)&&(!freshOnly||matchesNow(place,board.live)));
+ const q=searchQuery.trim().toLowerCase();
+ const list=places.filter(place=>{
+   if(filter!=='all'&&place.kind!==filter)return false;
+   if(freshOnly&&!matchesNow(place,board.live))return false;
+   if(q&&!(place.name+' '+place.area+' '+place.group+' '+groupLabel(place.group)).toLowerCase().includes(q))return false;
+   return true;
+ });
  if(list.length&&!list.some(place=>place.id===chosen.id))chosen=list[0];
  const p=chosen;
  $('#dockplace').textContent=p.name;
@@ -3547,8 +3651,13 @@ function render(){
    d.querySelector('.detailfoot').append(links);
  }else{
    d.className='no-match';
-   d.innerHTML='<h2>'+t('noMatchesTitle')+'</h2><p>'+t('noMatchesBody')+'</p><button class="action" id="resetmatches">'+t('showAllPlaces')+'</button>';
-   $('#resetmatches').onclick=()=>{freshOnly=false;render()};
+   if(q){
+     d.innerHTML='<h2>'+t('noSearchTitle')+'</h2><p>'+t('noSearchBody')+'</p><button class="action" id="resetmatches">'+t('clearSearch')+'</button>';
+     $('#resetmatches').onclick=()=>{searchQuery='';$('#placesearch').value='';render()};
+   }else{
+     d.innerHTML='<h2>'+t('noMatchesTitle')+'</h2><p>'+t('noMatchesBody')+'</p><button class="action" id="resetmatches">'+t('showAllPlaces')+'</button>';
+     $('#resetmatches').onclick=()=>{freshOnly=false;render()};
+   }
  }
  $('#freshonly').checked=freshOnly;
  $('#freshlabel').textContent=filter==='parking'?t('freshPark'):filter==='food'?t('freshFood'):t('freshAll');
@@ -3591,7 +3700,8 @@ function renderJournal(){
  const countLine=lang==='zh'
    ? (m.count+' '+t('sharedUpdates')+' · '+covered+t('ofPlaces')+places.length+' '+t('placesFresh')+' '+(demo?t('practiceJournal'):t('browserProgress')))
    : (m.count+' '+t('sharedUpdates')+' · '+covered+' '+t('ofPlaces')+' '+places.length+' '+t('placesFresh')+' '+(demo?t('practiceJournal'):t('browserProgress')));
- $('#journal').innerHTML='<article><div class="eyebrow">'+t('journalEyebrow')+'</div><h2>'+t('levelPrefix')+' '+m.level+' · '+rankTitle(m.level)+'</h2><p class="copy">'+xpLine+'</p><div class="progress"><div style="width:'+(m.xp%50)*2+'%"></div></div><p class="mini">'+countLine+'</p></article><article><div class="eyebrow">'+t('stampsEyebrow')+'</div><h2>'+t('stampsTitle')+'</h2><p class="copy">'+t('stampsCopy')+'</p><div class="stampgrid">'+places.map(p=>'<div class="stamp '+(m.stampIds.includes(p.id)?'earned':'')+'"><span class="stampicon">'+icon(p)+'</span><div><b>'+p.name+'</b><small>'+(m.stampIds.includes(p.id)?t('collected'):t('toDiscover'))+'</small></div></div>').join('')+'</div></article>';
+ const orderedStamps=[...places].sort((a,b)=>Number(m.stampIds.includes(b.id))-Number(m.stampIds.includes(a.id)));
+ $('#journal').innerHTML='<article><div class="eyebrow">'+t('journalEyebrow')+'</div><h2>'+t('levelPrefix')+' '+m.level+' · '+rankTitle(m.level)+'</h2><p class="copy">'+xpLine+'</p><div class="progress"><div style="width:'+(m.xp%50)*2+'%"></div></div><p class="mini">'+countLine+'</p></article><article><div class="eyebrow">'+t('stampsEyebrow')+' · '+m.stampIds.length+'/'+places.length+'</div><h2>'+t('stampsTitle')+'</h2><p class="copy">'+t('stampsCopy')+'</p><div class="stampgrid">'+orderedStamps.map(p=>'<div class="stamp '+(m.stampIds.includes(p.id)?'earned':'')+'"><span class="stampicon">'+icon(p)+'</span><div><b>'+p.name+'</b><small>'+(m.stampIds.includes(p.id)?t('collected'):t('toDiscover'))+'</small></div></div>').join('')+'</div></article>';
 }
 
 /* =========================================================================
@@ -3663,17 +3773,25 @@ function showGpsConfirm(place,distMeters){
 
 function showGpsPicker(){
  const card=$('#gpscard');
- card.innerHTML='<div class="eyebrow">'+t('gpsWelcomeEyebrow')+'</div><h2 id="gpsmodal-title">'+t('gpsPickTitle')+'</h2><p class="gps-desc">'+t('gpsPickDesc')+'</p><div class="gps-picker">'+places.map(p=>'<button type="button" class="gps-pick-item" data-pick-place="'+p.id+'"><b>'+p.name+'</b><small>'+groupLabel(p.group)+' · '+p.area+'</small></button>').join('')+'</div><button type="button" id="gps-cancel-pick" class="gps-ghost">'+t('gpsBrowseBtn')+'</button>';
+ card.innerHTML='<div class="eyebrow">'+t('gpsWelcomeEyebrow')+'</div><h2 id="gpsmodal-title">'+t('gpsPickTitle')+'</h2><p class="gps-desc">'+t('gpsPickDesc')+'</p><input id="gps-pick-search" type="search" class="searchinput" placeholder="'+t('searchPlaceholder')+'" autocomplete="off"><div class="gps-picker" id="gps-picker-list"></div><button type="button" id="gps-cancel-pick" class="gps-ghost">'+t('gpsBrowseBtn')+'</button>';
  $('#gpsmodal').hidden=false;
- card.querySelectorAll('[data-pick-place]').forEach(btn=>{
-   btn.onclick=()=>{
-     const p=places.find(x=>x.id===btn.dataset.pickPlace)||places[0];
-     chosen=p;
-     render();
-     closeGpsModal();
-     openQuickScreen(p);
-   };
- });
+ const renderList=(term='')=>{
+   const q=term.trim().toLowerCase();
+   const items=places.filter(p=>!q||(p.name+' '+p.area+' '+p.group+' '+groupLabel(p.group)).toLowerCase().includes(q));
+   const box=$('#gps-picker-list');
+   box.innerHTML=items.map(p=>'<button type="button" class="gps-pick-item" data-pick-place="'+p.id+'"><b>'+p.name+'</b><small>'+groupLabel(p.group)+' · '+p.area+'</small></button>').join('');
+   box.querySelectorAll('[data-pick-place]').forEach(btn=>{
+     btn.onclick=()=>{
+       const p=places.find(x=>x.id===btn.dataset.pickPlace)||places[0];
+       chosen=p;
+       render();
+       closeGpsModal();
+       openQuickScreen(p);
+     };
+   });
+ };
+ renderList();
+ $('#gps-pick-search').oninput=e=>renderList(e.target.value);
  $('#gps-cancel-pick').onclick=closeGpsModal;
 }
 
@@ -3870,6 +3988,7 @@ async function confirmObservation(p,status,button){
 }
 
 $('#freshonly').onchange=e=>{freshOnly=e.target.checked;render()};
+$('#placesearch').oninput=e=>{searchQuery=e.target.value;render()};
 function selectPlace(id){chosen=places.find(p=>p.id===id)||chosen;render()}
 function switchMode(value){if(posting||demo===value)return;demo=value;generation++;ready=false;liveError='';board=value?practice():blank();render();if(!demo)refresh()}
 function switchView(v){view=v;if(location.protocol!=='file:') history.replaceState(null,'','#'+v);render()}
