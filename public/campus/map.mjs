@@ -100,17 +100,18 @@ export function campusMap(canvas, overlay, choose){
     overlay.replaceChildren();
     const marks=places.filter(p=>(filter==='all'||filter===p.kind)&&(!visibleIds||visibleIds.includes(p.id)));
     for(const p of marks){const [px,py]=proj([p.pin[0],p.pin[1],p.id==='ktf'?.27:1.15]);
-      const btn=document.createElement('button');btn.type='button';btn.className='pin '+p.kind+(p.id===selected?' on':'');btn.setAttribute('aria-label','View '+p.name);btn.title=p.name;
-      btn.innerHTML='<b>'+(p.kind==='parking'?'P':p.group==='Coffee outlet'?'☕':'♨')+'</b><span>'+p.name+'</span>';
+      const tone=statusTones[p.id]||'idle';
+      const btn=document.createElement('button');btn.type='button';btn.className='pin '+p.kind+' tone-'+tone+(p.id===selected?' on':'');btn.setAttribute('aria-label','View '+p.name);btn.title=p.name;
+      btn.innerHTML='<i class="pindot" aria-hidden="true"></i><b>'+(p.kind==='parking'?'P':p.group==='Coffee outlet'?'☕':'♨')+'</b><span>'+p.name+'</span>';
       btn.style.left=px+'px';btn.style.top=py+'px';btn.onclick=()=>choose(p.id);overlay.append(btn);
     }
   }
-  let visibleIds=null, dragId=null, lastX=0;
+  let visibleIds=null, statusTones={}, dragId=null, lastX=0;
   canvas.addEventListener('pointerdown',e=>{if(e.button&&e.button!==0)return;dragId=e.pointerId;lastX=e.clientX;canvas.setPointerCapture?.(e.pointerId)});
   canvas.addEventListener('pointermove',e=>{if(dragId!==e.pointerId)return;const dx=e.clientX-lastX;lastX=e.clientX;if(Math.abs(dx)>.4){angle+=dx*.012;draw()}});
   const endDrag=e=>{if(dragId===e.pointerId){dragId=null;canvas.releasePointerCapture?.(e.pointerId)}};
   canvas.addEventListener('pointerup',endDrag);
   canvas.addEventListener('pointercancel',endDrag);
   new ResizeObserver(draw).observe(canvas);
-  return {draw,select(id,cat,ids){if(selected===id&&filter===cat&&String(visibleIds)===String(ids))return;selected=id;filter=cat;visibleIds=ids;draw()},rotate(){angle+=Math.PI/2;draw()},zoom(d){zoom=Math.max(.78,Math.min(1.4,zoom+d));draw()}};
+  return {draw,select(id,cat,ids,tones={}){const toneKey=JSON.stringify(tones);if(selected===id&&filter===cat&&String(visibleIds)===String(ids)&&JSON.stringify(statusTones)===toneKey)return;selected=id;filter=cat;visibleIds=ids;statusTones=tones;draw()},rotate(){angle+=Math.PI/2;draw()},zoom(d){zoom=Math.max(.78,Math.min(1.4,zoom+d));draw()}};
 }

@@ -1,0 +1,16 @@
+{
+  "name": "JomCampus · UTM Campus Guide",
+  "short_name": "JomCampus",
+  "description": "Live food court, coffee and parking status at UTM Johor Bahru, updated by students on site.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8f3e8",
+  "theme_color": "#7C1D3A",
+  "icons": [
+    {
+      "src": "/campus/mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

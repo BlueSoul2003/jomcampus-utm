@@ -3,9 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f8f3e8">
+  <meta name="theme-color" content="#7C1D3A">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="JomCampus">
   <title>JomCampus · UTM campus guide</title>
   <meta name="description" content="Food, coffee and parking at UTM Johor Bahru, updated by students on site.">
+  <link rel="manifest" href="/campus/manifest.json">
   <link rel="icon" href="/campus/mark.svg">
   <link rel="stylesheet" href="/campus/style.css">
 </head>
@@ -31,9 +34,16 @@
     <div class="mast">
       <div class="mastinner">
         <div class="mastcopy">
-          <div class="campus">UTM Johor Bahru</div>
+          <div class="masttop">
+            <div class="campus">UTM Johor Bahru</div>
+            <div class="langswitch" role="group" aria-label="Language">
+              <button type="button" data-lang="en" aria-pressed="true">EN</button>
+              <button type="button" data-lang="bm" aria-pressed="false">BM</button>
+              <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+            </div>
+          </div>
           <h1 id="pagetitle">Campus guide</h1>
-          <p class="mastsub">Live student checks for food &amp; parking</p>
+          <p class="mastsub" id="mastsub">Live student checks for food &amp; parking</p>
         </div>
         <img class="print" src="/campus/campus-print.webp" width="1000" height="500" alt="">
       </div>
@@ -45,7 +55,7 @@
           <span id="modehint">Student reports</span>
           <button type="button" id="refreshbtn" class="refreshbtn" aria-label="Refresh live reports" title="Refresh live reports">
             <i data-icon="rotate"></i>
-            <span>Refresh</span>
+            <span id="refreshlabel">Refresh</span>
           </button>
         </div>
         <div class="mode" aria-label="Data mode">
@@ -59,39 +69,54 @@
       <section id="mapview">
         <div class="workspace">
           <div class="focusplace">
-            <aside id="detail" aria-label="Selected place"></aside>
-            <button type="button" id="maptoggle" aria-controls="campusscene" aria-expanded="false">
-              <span class="maptoggle-left"><i data-icon="map"></i><span class="maptoggle-label">Show 3D map</span></span>
-              <span class="maptoggle-cue" aria-hidden="true">▾</span>
-            </button>
-            <div class="scene" id="campusscene">
-              <div class="scenehead">
-                <span class="sceneicon"><i data-icon="layers"></i></span>
-                <span>
-                  <b>Campus map</b>
-                  <small>Drag or tap rotate</small>
-                </span>
+            <div class="mapcard">
+              <div class="mapbar">
+                <div class="mapbar-title">
+                  <span class="sceneicon"><i data-icon="map"></i></span>
+                  <span>
+                    <b id="maptitle">Campus map</b>
+                    <small id="mapsubtitle">Tap a pin or drag to rotate</small>
+                  </span>
+                </div>
+                <div class="mapbar-actions">
+                  <button type="button" id="locatebtn" class="mapchip" aria-label="Find nearest campus place">
+                    <i data-icon="target"></i>
+                    <span id="locatelabel">Near me</span>
+                  </button>
+                  <button type="button" id="maptoggle" class="mapchip" aria-controls="campusscene" aria-expanded="true">
+                    <span class="maptoggle-label">Hide</span>
+                    <span class="maptoggle-cue" aria-hidden="true">▴</span>
+                  </button>
+                </div>
               </div>
-              <canvas id="model" aria-label="Rotatable 3D miniature of the UTM pilot area"></canvas>
-              <div id="pins"></div>
-              <div class="controlrow">
-                <span class="mapkey"><b class="foodkey">♨</b> Food <b class="parkkey">P</b> Parking</span>
-                <div class="tools">
-                  <button type="button" id="rotate" title="Rotate map" aria-label="Rotate map"><i data-icon="rotate"></i></button>
-                  <button type="button" id="smaller" title="Zoom out" aria-label="Zoom out">−</button>
-                  <button type="button" id="bigger" title="Zoom in" aria-label="Zoom in">+</button>
+              <div class="scene" id="campusscene">
+                <canvas id="model" aria-label="Rotatable 3D miniature of the UTM pilot area"></canvas>
+                <div id="pins"></div>
+                <div class="controlrow">
+                  <span class="mapkey" id="mapkey">
+                    <span class="keyitem"><i class="kdot ok"></i><span data-key="ok">Quiet</span></span>
+                    <span class="keyitem"><i class="kdot mix"></i><span data-key="mix">Mixed</span></span>
+                    <span class="keyitem"><i class="kdot warn"></i><span data-key="warn">Busy</span></span>
+                  </span>
+                  <div class="tools">
+                    <button type="button" id="rotate" title="Rotate map" aria-label="Rotate map"><i data-icon="rotate"></i></button>
+                    <button type="button" id="smaller" title="Zoom out" aria-label="Zoom out">−</button>
+                    <button type="button" id="bigger" title="Zoom in" aria-label="Zoom in">+</button>
+                  </div>
                 </div>
               </div>
             </div>
+
+            <aside id="detail" aria-label="Selected place"></aside>
           </div>
 
           <section class="directory">
             <div class="sectiontop">
-              <h2>Places <span id="placecount">6</span></h2>
+              <h2><span id="placesheading">Places</span> <span id="placecount" class="countpill">6</span></h2>
               <div class="filters" aria-label="Filter places">
                 <button type="button" data-filter="all" aria-pressed="true">All</button>
-                <button type="button" data-filter="food"><i data-icon="food"></i> Food</button>
-                <button type="button" data-filter="parking"><i data-icon="parking"></i> Parking</button>
+                <button type="button" data-filter="food"><i data-icon="food"></i><span>Food</span></button>
+                <button type="button" data-filter="parking"><i data-icon="parking"></i><span>Parking</span></button>
               </div>
             </div>
             <label class="freshfilter">
@@ -103,7 +128,7 @@
         </div>
 
         <section class="activity">
-          <h2>Latest observations</h2>
+          <h2 id="recentheading">Latest observations</h2>
           <div id="recent"></div>
         </section>
       </section>
@@ -120,7 +145,7 @@
 
       <footer>
         <span>JomCampus</span>
-        <span>UTM Johor Bahru · Student pilot</span>
+        <span id="footernote">UTM Johor Bahru · Student pilot</span>
       </footer>
     </div>
   </main>
