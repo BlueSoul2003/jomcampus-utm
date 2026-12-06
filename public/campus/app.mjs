@@ -17,6 +17,8 @@ const paths={
  radio:'<circle cx="12" cy="12" r="2"/><path d="M7.7 7.7a6 6 0 0 0 0 8.6m8.6-8.6a6 6 0 0 1 0 8.6M4.7 4.7a10 10 0 0 0 0 14.6m14.6-14.6a10 10 0 0 1 0 14.6"/>',
  target:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>',
  check:'<path d="M20 6 9 17l-5-5"/>',
+ cross:'<path d="M18 6 6 18M6 6l12 12"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
  stamp:'<path d="m12 2 3 3 4 .7.7 4 2.3 2.3-2.3 3-.7 4-4 .7-3 2.3-3-2.3-4-.7-.7-4L2 12l2.3-2.3.7-4 4-.7z"/><path d="m8 12 3 3 5-6"/>'
 };
 const ico=k=>'<i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">'+paths[k]+'</svg></i>';
@@ -327,7 +329,6 @@ function updateStaticCopy(){
  document.documentElement.lang=lang==='zh'?'zh-Hans':lang==='bm'?'ms':'en';
  $('#maptab').textContent=t('placesTab');
  $('#journaltab').textContent=t('journalTab');
- $('#mastsub').textContent=t('mastSub');
  $('#refreshlabel').textContent=t('refresh');
  $('#tab-campusmap').textContent=t('campusMapTab');
  $('#tab-gmap').textContent=t('googleMapTab');
@@ -523,7 +524,7 @@ function showGpsConfirm(place,distMeters){
 
 function showGpsPicker(){
  const card=$('#gpscard');
- card.innerHTML='<div class="eyebrow">'+t('gpsWelcomeEyebrow')+'</div><h2 id="gpsmodal-title">'+t('gpsPickTitle')+'</h2><p class="gps-desc">'+t('gpsPickDesc')+'</p><input id="gps-pick-search" type="search" class="searchinput" placeholder="'+t('searchPlaceholder')+'" autocomplete="off"><div class="gps-picker" id="gps-picker-list"></div><button type="button" id="gps-cancel-pick" class="gps-ghost">'+t('gpsBrowseBtn')+'</button>';
+ card.innerHTML='<div class="eyebrow">'+t('gpsWelcomeEyebrow')+'</div><h2 id="gpsmodal-title">'+t('gpsPickTitle')+'</h2><p class="gps-desc">'+t('gpsPickDesc')+'</p><div class="searchwrap">'+ico('search')+'<input id="gps-pick-search" type="search" class="searchinput" placeholder="'+t('searchPlaceholder')+'" autocomplete="off"></div><div class="gps-picker" id="gps-picker-list"></div><button type="button" id="gps-cancel-pick" class="gps-ghost">'+t('gpsBrowseBtn')+'</button>';
  $('#gpsmodal').hidden=false;
  const renderList=(term='')=>{
    const q=term.trim().toLowerCase();
@@ -555,7 +556,8 @@ function openQuickScreen(place){
  const values=place.kind==='parking'?['spaces','full']:['quiet','busy','open','closed'];
  const grid=$('#qs-grid');
  grid.className='qs-grid'+(values.length===2?' two-stack':'');
- grid.innerHTML=values.map(value=>'<button type="button" class="qs-btn tone-'+value+'" data-qs-status="'+value+'"><span class="qs-btn-dot" aria-hidden="true"></span><strong>'+statusLabel(value)+'</strong><small>'+statusDesc(value)+'</small></button>').join('');
+ const qsIcon={quiet:'check',spaces:'check',open:'radio',busy:'bolt',full:'cross',closed:'cross'};
+ grid.innerHTML=values.map(value=>'<button type="button" class="qs-btn tone-'+value+'" data-qs-status="'+value+'"><span class="qs-btn-dot" aria-hidden="true">'+ico(qsIcon[value]||'check')+'</span><strong>'+statusLabel(value)+'</strong><small>'+statusDesc(value)+'</small></button>').join('');
  const statusBox=$('#qs-status');
  statusBox.hidden=true;
  statusBox.innerHTML='';

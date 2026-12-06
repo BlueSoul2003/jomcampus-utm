@@ -152,27 +152,27 @@ export function campusMap(canvas, overlay, choose) {
       }
     }
 
-    // Subtle warm paper glaze so real tiles harmonize with JomCampus theme
-    ctx.fillStyle = 'rgba(248, 243, 232, 0.14)';
+    // Subtle warm porcelain glaze so real tiles harmonize softly
+    ctx.fillStyle = 'rgba(245, 244, 241, 0.08)';
     ctx.fillRect(0, 0, w, h);
 
-    // Draw user GPS pulse dot if available
+    // Draw user GPS pulse dot (Apple Maps blue beacon)
     if (userPos) {
       const [ux, uy] = project(userPos.lat, userPos.lon, w, h);
       ctx.beginPath();
-      ctx.arc(ux, uy, 14, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(27, 73, 120, 0.2)';
+      ctx.arc(ux, uy, 16, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(0, 102, 204, 0.18)';
       ctx.fill();
       ctx.beginPath();
-      ctx.arc(ux, uy, 6, 0, Math.PI * 2);
-      ctx.fillStyle = '#1b4978';
+      ctx.arc(ux, uy, 6.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#0066CC';
       ctx.fill();
       ctx.lineWidth = 2.5;
-      ctx.strokeStyle = '#fffdf9';
+      ctx.strokeStyle = '#FFFFFF';
       ctx.stroke();
     }
 
-    // Render interactive status pins at real lat/lon coordinates
+    // Render minimal Apple Maps circular markers; selected marker expands to callout pill
     overlay.replaceChildren();
     const marks = places.filter(p => (filter === 'all' || filter === p.kind) && (!visibleIds || visibleIds.includes(p.id)));
     const offsetFactor = zoom >= 17.4 ? 0 : zoom <= 15.8 ? 1 : (17.4 - zoom) / 1.6;
@@ -185,12 +185,16 @@ export function campusMap(canvas, overlay, choose) {
       }
       if (px < -40 || px > w + 40 || py < -30 || py > h + 40) continue;
       const tone = statusTones[p.id] || 'idle';
+      const isSel = p.id === selected;
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'pin ' + p.kind + ' tone-' + tone + (p.id === selected ? ' on' : '');
+      btn.className = 'pin ' + p.kind + ' tone-' + tone + (isSel ? ' on' : '');
       btn.setAttribute('aria-label', 'View ' + p.name);
       btn.title = p.name;
-      btn.innerHTML = '<i class="pindot" aria-hidden="true"></i><b>' + (p.kind === 'parking' ? 'P' : p.group === 'Coffee outlet' ? '☕' : '♨') + '</b><span>' + p.name + '</span>';
+      const glyph = p.kind === 'parking' ? 'P' : p.group === 'Coffee outlet' ? 'C' : 'F';
+      btn.innerHTML = isSel
+        ? '<i class="pindot" aria-hidden="true"></i><span>' + p.name + '</span>'
+        : '<b aria-hidden="true">' + glyph + '</b>';
       btn.style.left = Math.round(px) + 'px';
       btn.style.top = Math.round(py) + 'px';
       btn.onclick = () => choose(p.id);

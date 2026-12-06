@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#7C1D3A">
+  <meta name="theme-color" content="#F5F4F1">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="JomCampus">
-  <title>JomCampus · UTM campus guide</title>
+  <title>JomCampus · UTM</title>
   <meta name="description" content="Food, coffee and parking at UTM Johor Bahru, updated by students on site.">
   <link rel="manifest" href="/campus/manifest.json">
   <link rel="icon" href="/campus/mark.svg">
@@ -16,8 +16,8 @@
   <header>
     <div class="headwrap">
       <a href="#map" class="brand" aria-label="JomCampus home">
-        <img src="/campus/mark.svg" width="27" height="27" alt="">
-        Jom<span>Campus</span>
+        <img src="/campus/mark.svg" width="26" height="26" alt="">
+        <span>JomCampus</span>
       </a>
       <nav aria-label="Main">
         <button type="button" id="maptab" class="nav active">Places</button>
@@ -31,11 +31,11 @@
   </header>
 
   <main>
-    <div class="mast">
-      <div class="mastinner">
-        <div class="mastcopy">
-          <div class="masttop">
-            <div class="campus">UTM Johor Bahru</div>
+    <div class="wrap">
+      <div class="topstage">
+        <div class="titleblock">
+          <div class="stagekicker">
+            <span class="campus">UTM Johor Bahru</span>
             <div class="langswitch" role="group" aria-label="Language">
               <button type="button" data-lang="en" aria-pressed="true">EN</button>
               <button type="button" data-lang="bm" aria-pressed="false">BM</button>
@@ -43,13 +43,12 @@
             </div>
           </div>
           <h1 id="pagetitle">Campus guide</h1>
-          <p class="mastsub" id="mastsub">Live student checks for food &amp; parking</p>
         </div>
-        <img class="print" src="/campus/campus-print.webp" width="1000" height="500" alt="">
+        <div class="stageart" aria-hidden="true">
+          <img class="print" src="/campus/campus-print.webp" width="1000" height="500" alt="">
+        </div>
       </div>
-    </div>
 
-    <div class="wrap">
       <div class="switchline">
         <div class="modeleft">
           <span id="modehint">Student reports</span>
@@ -71,11 +70,9 @@
           <div class="focusplace">
             <div class="mapcard" id="mapcard">
               <div class="mapbar">
-                <div class="mapbar-title">
-                  <div class="mapviewswitch" role="group" aria-label="Map view">
-                    <button type="button" id="tab-campusmap" class="maptab active" aria-pressed="true">Campus Map</button>
-                    <button type="button" id="tab-gmap" class="maptab" aria-pressed="false">Google Map</button>
-                  </div>
+                <div class="mapviewswitch" role="group" aria-label="Map view">
+                  <button type="button" id="tab-campusmap" class="maptab active" aria-pressed="true">Live Map</button>
+                  <button type="button" id="tab-gmap" class="maptab" aria-pressed="false">Google Map</button>
                 </div>
                 <div class="mapbar-actions">
                   <button type="button" id="locatebtn" class="mapchip" aria-label="Quick GPS check-in">
@@ -92,17 +89,15 @@
                 <div class="tilewrap" id="tilewrap">
                   <canvas id="model" aria-label="Interactive UTM Johor Bahru street map with live status pins"></canvas>
                   <div id="pins"></div>
-                  <div class="controlrow">
-                    <span class="mapkey" id="mapkey">
-                      <span class="keyitem"><i class="kdot ok"></i><span data-key="ok">Quiet</span></span>
-                      <span class="keyitem"><i class="kdot mix"></i><span data-key="mix">Mixed</span></span>
-                      <span class="keyitem"><i class="kdot warn"></i><span data-key="warn">Busy</span></span>
-                    </span>
-                    <div class="tools">
-                      <button type="button" id="rotate" title="Reset map view" aria-label="Reset map view"><i data-icon="rotate"></i></button>
-                      <button type="button" id="smaller" title="Zoom out" aria-label="Zoom out">−</button>
-                      <button type="button" id="bigger" title="Zoom in" aria-label="Zoom in">+</button>
-                    </div>
+                  <div class="mapkey" id="mapkey">
+                    <span class="keyitem"><i class="kdot ok"></i><span data-key="ok">Quiet</span></span>
+                    <span class="keyitem"><i class="kdot mix"></i><span data-key="mix">Mixed</span></span>
+                    <span class="keyitem"><i class="kdot warn"></i><span data-key="warn">Busy</span></span>
+                  </div>
+                  <div class="tools" aria-label="Map controls">
+                    <button type="button" id="bigger" title="Zoom in" aria-label="Zoom in">+</button>
+                    <button type="button" id="smaller" title="Zoom out" aria-label="Zoom out">−</button>
+                    <button type="button" id="rotate" title="Reset map view" aria-label="Reset map view"><i data-icon="rotate"></i></button>
                   </div>
                 </div>
                 <div class="gmapwrap" id="gmapwrap" hidden>
@@ -124,6 +119,7 @@
               </div>
             </div>
             <div class="searchwrap">
+              <i class="searchico" data-icon="search"></i>
               <input id="placesearch" type="search" class="searchinput" placeholder="Search Arked, cafe, or parking…" autocomplete="off" aria-label="Search UTM places">
             </div>
             <label class="freshfilter">
@@ -163,12 +159,10 @@
     <div id="sheetbody"></div>
   </dialog>
 
-  <!-- Step 1 & 2: Entry GPS Notification & Location Confirmation Modal -->
   <div id="gpsmodal" class="overlay-modal" role="dialog" aria-modal="true" aria-labelledby="gpsmodal-title" hidden>
     <div class="gpscard" id="gpscard"></div>
   </div>
 
-  <!-- Step 3: Full-Screen Button-Only Quick Update Page -->
   <div id="quickscreen" class="full-screen quick-screen" role="dialog" aria-modal="true" aria-labelledby="qs-title" hidden>
     <div class="qs-head">
       <button type="button" id="qs-close" class="qs-back" aria-label="Back to map">← <span id="qs-backlabel">Map</span></button>
@@ -176,15 +170,14 @@
     </div>
     <div class="qs-body">
       <div class="qs-intro">
-        <p class="qs-kicker" id="qs-kicker">One-tap live update</p>
-        <h2 id="qs-title">What’s it like right now?</h2>
+        <p class="qs-kicker" id="qs-kicker">Quick update</p>
+        <h2 id="qs-title">Tap the current status</h2>
       </div>
       <div class="qs-grid" id="qs-grid"></div>
       <p class="qs-status" id="qs-status" role="status" hidden></p>
     </div>
   </div>
 
-  <!-- Step 4: Full-Screen XP Gain Celebration Overlay -->
   <div id="xpscreen" class="full-screen xp-screen" role="dialog" aria-modal="true" aria-labelledby="xp-title" hidden>
     <div class="xp-burst" aria-hidden="true">
       <span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span>
