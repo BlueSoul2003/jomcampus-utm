@@ -1,54 +1,129 @@
 # JomCampus
 
-A mobile-first campus map for UTM Johor Bahru. Select a food court, coffee outlet or parking zone to see the most recent student observation. Open Demo to try reporting off campus and collect practice stamps.
+**Real-time food court, cafe, and parking status across UTM Johor Bahru — updated by students already there.**
 
-## Pilot and release
+> **[Open Live App →](https://jomcampus-utm.netlify.app/)** &nbsp;·&nbsp; **[Try Interactive Demo (Off-Campus) →](https://jomcampus-utm.netlify.app/?demo=1&place=meranti)** &nbsp;·&nbsp; **[Download Offline Demo HTML](https://github.com/BlueSoul2003/jomcampus-utm/raw/refs/heads/main/JomCampus-Demo.html)**
 
-- [Competition evidence, deadlines and four-person assignments](competition/TEAM.md).
-- [Live campus map](https://jomcampus-utm.netlify.app/) · [Try Demo off campus](https://jomcampus-utm.netlify.app/?demo=1&place=meranti).
-- [GitHub source](https://github.com/BlueSoul2003/jomcampus-utm) · [Netlify deploys](https://app.netlify.com/projects/jomcampus-utm/deploys).
-- Open Demo to try a report away from campus. Use the quiet-food/free-parking filter for corroborated observations, Directions to open the selected venue, and Share place to send a link that reopens that venue. Practice links preserve Demo mode.
-- [Offline demo](https://github.com/BlueSoul2003/jomcampus-utm/raw/refs/heads/main/JomCampus-Demo.html). Regenerate it with `node scripts/offline.mjs`.
-- Published on 3 December at 14:50 MYT from the source archive. [Production deployment](https://app.netlify.com/projects/jomcampus-utm/deploys/6b1111279d4740bdb1148f3f) includes the campus function. The public API returned a clean board, and the Live report panel opened. [Release checks](https://github.com/BlueSoul2003/jomcampus-utm/actions/runs/47051863365) passed. Two simulated browsers verified sharing and refresh. A real student field observation, ILMUcode development evidence and the two-minute competition video remain outstanding.
+<p align="center">
+  <img src="docs/screenshots/mobile-map.png" alt="JomCampus live UTM street map with 31 locations" width="240" />
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/mobile-quick.png" alt="Full-screen one-tap quick status buttons" width="240" />
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/mobile-xp.png" alt="Full-screen XP and campus stamp reward" width="240" />
+</p>
 
-The mobile reporting and corroboration update has passed 15 automated tests and separate browser checks at 320–430 px and desktop size. The three-browser flow covered an initial single report, a matching second report and removal from recommendations after a conflicting third. Before field testing the new version, verify that production passes `npm run smoke -- https://jomcampus-utm.netlify.app` from this revision.
+---
 
-### Publish and recover
+## Why JomCampus?
 
-1. Use Node 22.12 or newer. Run `npm run check` to run the tests, build the site and export the offline copy. GitHub packages a checked build on pushes and pull requests and then starts a clean server for an HTTP smoke test.
-2. **Working release path without Git provider authorization.** Run `python scripts/package_release.py`. In [the existing site’s Deploys tab](https://app.netlify.com/projects/jomcampus-utm/deploys), upload `dist/release/JomCampus-build.zip` using **browse files to upload**. Confirm the deploy says **Build from drop deployment**, lists `campus` under Functions, and shows **Published**. GitHub Actions also produces a downloadable artifact containing this zip.
-3. To publish from GitHub Actions, configure this repository’s `NETLIFY_AUTH_TOKEN` secret with access to the existing campus site. After checks pass on `main`, the release job uses the fixed site ID, publishes, then verifies the mobile reporting entry point and campus API. Without that secret, Actions only packages the release. As an alternative, for Netlify Git CD connect only `BlueSoul2003/jomcampus-utm` and set the production branch to `main`. Keep the settings from `netlify.toml`. The build publishes `dist/web` and deploys the campus function. The public frontend and API ship in the same release.
-4. Once Git is linked, test a pull request on its Deploy Preview. Preview observations use a per-deploy Blobs store. Merge a checked revision and wait for Netlify to mark it Published. A failed build leaves the previous successful release serving.
-5. Run `npm run smoke -- https://jomcampus-utm.netlify.app` to check the anonymous site, the guide assets and the actual board API and confirm that the write endpoint rejects an unidentified visitor. You can also run **Verify published campus site** from the Actions tab. For write-path acceptance, have a real student report what they see at a pilot site. Verify on a second phone and record the exact revision.
-6. If the published release regresses, revert the offending commit on GitHub. Upload the rebuilt package or let linked Git CD publish the fix, then rerun the smoke check. Production observations persist across releases.
+At UTM Johor Bahru, students regularly walk across campus to **Arked Meranti**, **Arked Cengal**, or **Arked Lestari** only to find long lunch queues — or circle **KTF**, **L50**, **PSZ**, and **N28** parking lots looking for a bay before class.
 
-For a first manual full-stack release from an authenticated local terminal, run `npm install`, then `npm run check`, then `npx --yes netlify-cli@27.11.2 deploy --build --prod --site dc88477b-bd89-4140-8d0f-e7201ca916d9`. Verify the public address with the same smoke command. Git linking enables later automatic deploys.
+**JomCampus** lets any student check fresh crowd and parking reports in seconds, confirm an unconfirmed report with one tap, or share an on-site update without creating an account.
 
-## Run it
+---
 
-Use Node 22.12 or newer in this directory. `npm start` serves the complete app at http://127.0.0.1:4178. The local server has no external dependencies. `npm test` checks two-viewer sharing, GPS checks, rewards, conflicts and expiry. `npm run build` creates the deployable frontend. The Netlify build installs the pinned Blobs SDK and deploys the campus function with the frontend. Production data is separate from local data and from the demo.
+## Key Features
 
-## Pilot decisions
+- **31 Verified UTM Locations**: Covers 16 arkeds, food courts, cafes, and restaurants plus 15 campus parking zones across UTM Skudai (coordinates verified against OpenStreetMap), with instant search and category filters.
+- **Live Street Map + Embedded Google Map**: Interactive OpenStreetMap campus view with minimal status-colored pins (`Quiet / Spaces` in blue, `Mixed` in amber, `Busy / Full` in crimson), plus an in-card **Google Map** tab so users never get bounced out of the app.
+- **4-Step On-Site Quick Check-In**:
+  1. Optional GPS check-in prompt on entry (or anytime via **Check in**)
+  2. Automatic nearest-location confirmation (`Is this your current location?`)
+  3. Full-screen one-tap status buttons (`Quiet`, `Busy`, `Open`, `Closed` / `Spaces available`, `Full`)
+  4. Instant **+10 XP** progress animation and collectible campus stamps
+- **EN / BM / 中文 Tri-Language + PWA**: Switch cleanly between English, Bahasa Melayu, and Simplified Chinese; installable to iOS/Android home screens (`manifest.json`); zero external JS/CSS frameworks for fast loading on campus mobile data.
+- **Try Anywhere with Demo Mode**: Open **[Demo Mode](https://jomcampus-utm.netlify.app/?demo=1&place=meranti)** off campus to test GPS matching, full-screen quick reporting, one-tap corroboration, and stamp rewards safely on your device without touching live campus data.
 
-The rotatable map is an illustrative miniature. The six real pilot sites have separate IDs and reference coordinates in `public/campus/catalog.mjs`. Nearby stores share an arrival area, so students explicitly select the store. A report requests location once. The server checks a 100 m radius, a GPS accuracy of up to 65 m, and a reading no older than 90 seconds. Browser coordinates can be simulated. Verify the pins on site, particularly KTF parking. Parking status covers the indicated zone.
+---
 
-The server stores the place, observation, timestamp and a pseudonymous contributor identifier. It discards the coordinates after the check. Browser identity is an HttpOnly first-party cookie. Clearing the cookie starts a new journal. Fresh reports update other viewers on a 10-second poll. Crowding expires after 20 minutes, parking after 10 and opening status after 60. For each place and dimension, compare observations made within five minutes of the newest one. Count each browser once. A single report is labeled unconfirmed. Two or more matching browsers qualify as corroborated. Any disagreement in that group marks the status as mixed and removes it from the quiet-food or available-parking filter. Evidence also expires with its status lifetime. Browser agreement indicates corroboration, not verified student identity. Closing a venue clears older crowd observations. Individual submissions age out of storage on the next write after an hour. Aggregate stamp and XP progress persists in the private site-level store. Conditional writes prevent concurrent reports from overwriting each other.
+## Whole-UTM Coverage (31 Places)
 
-The campus guide uses a phone-first directory in paper, ink and terracotta. The list prioritizes conflicting or closed reports, then crowding; the selected place shows all fresh status dimensions. [Editable mobile designs](https://www.figma.com/design/P5yHxWlAbnQNcxOdNW4DH5?node-id=1-11) include the directory and report sheet. The arcade illustration is an original campus-inspired print. Its [WebGL2 shader](art/campus-print.glsl) uses the layered silhouettes of the shader-skills `sdf-2d-poster` example. The demo serves the pre-rendered WebP, including in the standalone export. The shader’s `DEBUG_MODE=1` shows roof, gallery and palms separately.
+| Category | Count | Locations Included |
+| --- | :---: | --- |
+| **Arkeds & Food Courts** | 7 | Arked Meranti, Arked Cengal, Arked Lestari (K9/K10), Arked Angkasa (KTDI), Arked KDSE, Arked Merbau (KTHO), P19 Cafe Area (FKE) |
+| **Cafes & Restaurants** | 9 | Richiamo Coffee, ZUS Coffee, Tealive (Meranti), He & She Coffee (PSZ), Toksu Cafe (FABU), Pak Lah Cafe, Cafe U7 (Kolej Perdana), Hot Meal Ba (KRP), Warisan Tomok (KTR) |
+| **Campus Parking Zones** | 15 | KTF H16–H18, Parking L50, Parking B11, Parking PSZ (Library), Parking DSI, P19 / Solar Garage, Parking N24, Parking N28 (Computing), Dataran Resak Parking, H25 Parking Lot, J01 Parking Lot, KDSE Car Park, PRZS Parking Lot, Car Parking C/D, Car Park 1 (South) |
 
-On phones the selected venue and a fixed update button are available before opening the optional 3D map. The reporting sheet lets a student change the venue, select one observation, then send. Only sending requests a location fix. The demo stays separate from live reporting.
+---
 
-### Scout rewards
+## Built for Trust & Privacy
 
-Following Yu-kai Chou’s Octalysis, meaning and social contribution are expressed through campus coverage, feedback through immediate acknowledgment, accomplishment through XP and scout levels, and ownership and exploration through collectible place stamps. First eligible report earns 10 XP. Each place awards at most once per browser in 15 minutes. Repeat reports for the same dimension have a 10-minute cooldown. Every 50 XP advances a level. Students can return at their own pace.
+| Mechanism | How It Works |
+| --- | --- |
+| **On-site GPS check (zero coordinate storage)** | Live reports verify the student is within **100 m** (accuracy ≤ 65 m, fix ≤ 90 s old), then **immediately discard the GPS coordinates** server-side. |
+| **Privacy-safe browser identity** | Uses a first-party `HttpOnly` cookie (`jom_scout`) — no login, no email, and no personal identifiers exposed on the public board. |
+| **Automatic freshness expiry** | Crowd reports expire after **20 min**, parking after **10 min**, and opening status after **60 min**. Closing a venue clears older crowd votes. |
+| **Two-browser corroboration** | A single browser report is marked **Unconfirmed** (with a 1-tap **Still true · Confirm** button). Two matching browsers within 5 minutes upgrade it to **Corroborated**; disagreements mark it **Mixed** and exclude it from recommendations. |
+| **Scout rewards (Octalysis-inspired)** | First eligible report earns **+10 XP** (15-min XP cooldown per place, 10-min repeat cooldown per dimension), levels up every **50 XP** (*Freshie Scout → Arked Explorer → Parking Hero → UTM Legend*), and unlocks unique campus stamps. |
 
-### Competition and field check
+---
 
-ILMUcode: Jom Bina. Organizer email lists 8 December 2026, 12 noon Malaysia time as the submission deadline. A deployed product, real ILMUcode development and use by a real person are separate milestones. Synthetic test reports stay in local development or Demo. For the pilot, one student at Meranti selects the actual outlet, checks its status and shares a report. A second device opens Live and checks that outlet within 10 seconds. Then ask whether the information changed a lunch or parking decision.
+## Quick Start (Local Development)
 
-### Sources
+Requires **Node.js 22.12+**.
 
-- [UTM commercial directory](https://dvcdev.utm.my/commercial/arked-kafeteria-kiosk/)
-- [Arked Meranti footprint](https://www.openstreetmap.org/way/686051868), [Richiamo](https://www.openstreetmap.org/node/9641953873), [ZUS](https://www.openstreetmap.org/node/12250966982)
-- [Cengal map pin](https://goo.gl/maps/qLMTWkNA1nWUdSSV9), [Lestari map pin](https://goo.gl/maps/Vum3Cq1uYQHCyPeu8), [KTF H16–H18 parking directory](https://www.malay.business/en/parking-lot-h-h-ktf-utm)
-- [Octalysis framework](https://octalysisgroup.com/octalysis-framework/), [competition page](https://hackathon.ilmu.ai/competitions/2)
+```bash
+npm install          # install @netlify/blobs for full-stack bundling
+npm start            # start local full-stack server at http://127.0.0.1:4178
+npm test             # run all 15 automated API, trust, TTL & privacy tests
+npm run check        # run tests, build dist/web, and export standalone offline Demo
+```
+
+Verify the live production deployment:
+
+```bash
+npm run smoke -- https://jomcampus-utm.netlify.app
+```
+
+---
+
+## Project Structure
+
+```text
+public/campus/
+  index.html         # App shell, map card, guided GPS modal, quick buttons & XP overlay
+  style.css          # Apple HIG-inspired responsive UI (320px–desktop)
+  app.mjs            # Tri-language state, 4-step check-in flow, 1-tap confirm & polling
+  map.mjs            # Zero-dependency Web Mercator street map + status pins
+  catalog.mjs        # 31 verified UTM Johor Bahru locations, TTL & corroboration rules
+  discovery.mjs      # Freshness filtering, recommendations & shareable place URLs
+  manifest.json      # Installable PWA metadata
+lib/board.mjs        # Shared board state, GPS proximity validation & conditional writes
+netlify/functions/
+  campus.mjs         # Netlify Functions API (/api/board, /api/report) backed by Netlify Blobs
+tests/               # 15 automated Node test cases (board, discovery, corroboration)
+scripts/             # Local dev server, build, offline HTML exporter, smoke test & release zip
+```
+
+---
+
+## Competition & Release Status
+
+- **Competition**: [ILMUcode: Jom Bina](https://hackathon.ilmu.ai/competitions/2) (submission deadline: **8 December 2026, 12:00 MYT**)
+- **Team checklist & assignments**: [competition/TEAM.md](competition/TEAM.md)
+- **Live deployment**: [jomcampus-utm.netlify.app](https://jomcampus-utm.netlify.app/) · [Netlify Deploys](https://app.netlify.com/projects/jomcampus-utm/deploys)
+- **Verified checks (6 Dec 2026)**: 15/15 automated unit tests passing, production `npm run smoke` passing (frontend + `campus` function `/api/board` & `/api/report`), headless Chrome checks passing across `320px`, `390px`, `430px`, `1280px`, and standalone offline HTML.
+
+<details>
+<summary><strong>Deployment & Recovery Guide (Maintainers)</strong></summary>
+
+1. **Automated check & build**: Run `npm run check` (Node 22.12+) to execute all 15 tests, build `dist/web`, and regenerate `dist/offline/JomCampus-Demo.html`.
+2. **CLI full-stack production deploy**:
+   ```bash
+   npm install
+   npm run check
+   npx --yes netlify-cli@27.11.2 deploy --build --prod --skip-functions-cache --site dc88477b-bd89-4140-8d0f-e7201ca916d9
+   npm run smoke -- https://jomcampus-utm.netlify.app
+   ```
+   *(Pass `--skip-functions-cache` whenever `catalog.mjs`, `lib/board.mjs`, or `netlify/functions/campus.mjs` changes.)*
+3. **Drag-and-drop source archive deploy**: Run `python scripts/package_release.py` to generate `dist/release/JomCampus-build.zip`, then upload it in the [Netlify Deploys tab](https://app.netlify.com/projects/jomcampus-utm/deploys) and verify `campus` appears under Functions.
+4. **GitHub Actions**: `.github/workflows/check.yml` tests, packages, and smoke-tests every push. Adding a `NETLIFY_AUTH_TOKEN` repository secret enables automatic production publishing on pushes to `main`.
+5. **Recovery**: Revert any bad commit on `main`, redeploy via CLI or source zip, and re-run `npm run smoke -- https://jomcampus-utm.netlify.app`. Production Blobs data persists across releases.
+
+</details>
+
+## Sources & References
+
+- [UTM Commercial Directory](https://dvcdev.utm.my/commercial/arked-kafeteria-kiosk/)
+- OpenStreetMap UTM Johor Bahru POIs (Arked Meranti, Cengal, Lestari, Angkasa, KDSE, Merbau, P19, PSZ, DSI, N24, N28, L50, B11, KTF, KRP, KTR, PRZS)
+- [Octalysis Gamification Framework](https://octalysisgroup.com/octalysis-framework/) · [ILMUcode: Jom Bina](https://hackathon.ilmu.ai/competitions/2)
