@@ -1,4 +1,4 @@
-import {places,states,summarize,profile,distance} from './catalog.mjs';
+import {places,states,summarize,profile,coverageAt,matchLocation,isUsableFix} from './catalog.mjs';
 import {freshStatuses, matchesNow, placeURL} from './discovery.mjs';
 import {campusMap} from './map.mjs';
 
@@ -69,7 +69,9 @@ const I18N={
   gpsAllowBtn:'Allow GPS & Detect Location',gpsDemoAllowBtn:'Detect Demo GPS (UTM)',gpsSkipBtn:'Skip · Browse map',
   gpsConfirmEyebrow:'Location Detected',gpsConfirmTitle:'Is this your current location?',
   gpsYesBtn:'Yes, update now',gpsChangeBtn:'Change place',gpsBrowseBtn:'Browse map',
-  gpsFarNote:'You appear away from this campus zone. Switch to Demo mode to test reporting off-campus.',
+  gpsRadius:'Check-in radius',gpsRetry:'Check GPS again',
+  gpsFarNote:'Outside the check-in area. Move closer and check again.',
+  gpsImprecise:'GPS needs a fresh reading accurate to 65 m or better. Try again in an open area.',
   gpsPickTitle:'Choose your UTM location',gpsPickDesc:'Select where you are right now to open quick buttons.',
   gpsTryDemoBtn:'Try Demo mode',
   qsBack:'Map',qsKicker:'One-tap quick update',qsTitle:'Tap the current status',
@@ -128,7 +130,9 @@ const I18N={
   gpsAllowBtn:'Benarkan GPS & Kesan Lokasi',gpsDemoAllowBtn:'Kesan GPS Demo (UTM)',gpsSkipBtn:'Langkau · Lihat peta',
   gpsConfirmEyebrow:'Lokasi Dikesan',gpsConfirmTitle:'Adakah ini lokasi semasa anda?',
   gpsYesBtn:'Ya, kemas kini sekarang',gpsChangeBtn:'Tukar lokasi',gpsBrowseBtn:'Lihat peta',
-  gpsFarNote:'Anda kelihatan jauh dari zon kampus ini. Tukar ke mod Demo untuk mencuba di luar kampus.',
+  gpsRadius:'Jejari daftar lokasi',gpsRetry:'Semak GPS semula',
+  gpsFarNote:'Di luar kawasan daftar lokasi. Bergerak lebih dekat dan semak semula.',
+  gpsImprecise:'GPS memerlukan bacaan baharu dengan ketepatan 65 m atau lebih baik. Cuba lagi di kawasan terbuka.',
   gpsPickTitle:'Pilih lokasi UTM anda',gpsPickDesc:'Pilih lokasi anda sekarang untuk paparan butang pantas.',
   gpsTryDemoBtn:'Cuba mod Demo',
   qsBack:'Peta',qsKicker:'Kemas kini pantas 1 ketikan',qsTitle:'Ketik status semasa',
@@ -187,7 +191,9 @@ const I18N={
   gpsAllowBtn:'允许 GPS 并识别位置',gpsDemoAllowBtn:'使用演示定位（UTM）',gpsSkipBtn:'跳过 · 先看地图',
   gpsConfirmEyebrow:'已检测到附近地点',gpsConfirmTitle:'这是你当前所在的位置吗？',
   gpsYesBtn:'正确，立即速报',gpsChangeBtn:'换一个地点',gpsBrowseBtn:'先看地图',
-  gpsFarNote:'你当前距离该校园试点较远，可以切换 Demo 模式在校外体验完整速报流程。',
+  gpsRadius:'上报半径',gpsRetry:'重新定位',
+  gpsFarNote:'当前位置超出上报范围。靠近地点后请重新定位。',
+  gpsImprecise:'需要新的定位读数，误差须在 65 米以内。请到空旷处重试。',
   gpsPickTitle:'选择你所在的 UTM 地点',gpsPickDesc:'点选任一地点，直接进入全屏大按钮速报页。',
   gpsTryDemoBtn:'切换 Demo 体验',
   qsBack:'地图',qsKicker:'全屏一键速报',qsTitle:'现在这里情况如何？',
@@ -468,31 +474,24 @@ function closeGpsModal(){
  $('#gpsmodal').hidden=true;
 }
 
-function openGpsWelcome(){
+function openGpsWelcome(startCheck=false){
  const card=$('#gpscard');
  card.innerHTML='<div class="gps-iconring">'+ico('target')+'</div><div class="eyebrow">'+t('gpsWelcomeEyebrow')+'</div><h2 id="gpsmodal-title">'+t('gpsWelcomeTitle')+'</h2><p class="gps-desc">'+t('gpsWelcomeDesc')+'</p><div class="gps-actions"><button type="button" id="gps-allow" class="action">'+ico('target')+'<span>'+(demo?t('gpsDemoAllowBtn'):t('gpsAllowBtn'))+'</span></button><button type="button" id="gps-skip" class="gps-ghost">'+t('gpsSkipBtn')+'</button></div>';
  $('#gpsmodal').hidden=false;
  $('#gps-skip').onclick=closeGpsModal;
- $('#gps-allow').onclick=async()=>{
+ const checkGps=async()=>{
    const btn=$('#gps-allow');
    btn.disabled=true;
    btn.querySelector('span').textContent=t('locating');
    if(demo){
      const target=chosen||places[0];
      map.setUserLocation(target.lat,target.lon);
-     showGpsConfirm(target,18);
+     showGpsConfirm({place:target,distanceM:18,inRange:true});
      return;
    }
    try{
-     const pos=await here();
-     lastGpsFix={...pos,capturedAt:Date.now()};
-     map.setUserLocation(pos.lat,pos.lon);
-     let nearest=places[0],best=Infinity;
-     for(const place of places){
-       const dist=distance(pos.lat,pos.lon,place.lat,place.lon);
-       if(dist<best){best=dist;nearest=place}
-     }
-     showGpsConfirm(nearest,best);
+     const pos=await readGpsFix();
+     showGpsConfirm(matchLocation(pos.lat,pos.lon));
    }catch(e){
      btn.disabled=false;
      btn.querySelector('span').textContent=t('gpsAllowBtn');
@@ -501,17 +500,36 @@ function openGpsWelcome(){
      else card.insertAdjacentHTML('beforeend','<p class="gps-note">'+(e.message||t('errGeoOther'))+'</p>');
    }
  };
+ $('#gps-allow').onclick=checkGps;
+ if(startCheck)checkGps();
 }
 
-function showGpsConfirm(place,distMeters){
+function formatDistance(metres){
+ return metres<1000?Math.ceil(metres)+' m':(metres/1000).toFixed(1)+' km';
+}
+function radiusLabel(place){return t('gpsRadius')+' · '+place.radiusM+' m'}
+function outsideMessage({place,distanceM}){
+ return place.name+' · '+formatDistance(distanceM)+' ('+radiusLabel(place)+'). '+t('gpsFarNote');
+}
+function showGpsConfirm({place,distanceM,inRange}){
  const card=$('#gpscard');
- const distText=distMeters<1000?Math.round(distMeters)+' m':(distMeters/1000).toFixed(1)+' km';
- const isFar=!demo&&distMeters>100;
- card.innerHTML='<div class="gps-iconring">'+icon(place)+'</div><div class="eyebrow">'+t('gpsConfirmEyebrow')+'</div><h2 id="gpsmodal-title">'+t('gpsConfirmTitle')+'</h2><div class="gps-detected"><div class="gps-detected-top"><div><strong>'+place.name+'</strong><small>'+groupLabel(place.group)+' · '+place.area+'</small></div><span class="gps-dist'+(isFar?' far':'')+'">'+distText+'</span></div>'+(isFar?'<p class="gps-note">'+t('gpsFarNote')+'</p>':'')+'</div><div class="gps-actions"><button type="button" id="gps-yes" class="action">'+ico('check')+'<span>'+t('gpsYesBtn')+'</span></button><div class="gps-row"><button type="button" id="gps-change" class="gps-secondary">'+t('gpsChangeBtn')+'</button><button type="button" id="gps-browse" class="gps-secondary">'+t('gpsBrowseBtn')+'</button></div>'+(isFar?'<button type="button" id="gps-switch-demo" class="gps-ghost">'+t('gpsTryDemoBtn')+'</button>':'')+'</div>';
+ card.innerHTML='<div class="gps-iconring">'+icon(place)+'</div><div class="eyebrow">'+t('gpsConfirmEyebrow')+'</div>'+
+   '<h2 id="gpsmodal-title">'+t('gpsConfirmTitle')+'</h2><div class="gps-detected"><div class="gps-detected-top">'+
+   '<div><strong>'+place.name+'</strong><small>'+groupLabel(place.group)+' · '+place.area+'</small><small>'+radiusLabel(place)+'</small></div>'+
+   '<span class="gps-dist'+(inRange?'':' far')+'">'+formatDistance(distanceM)+'</span></div>'+
+   (inRange?'':'<p class="gps-note">'+t('gpsFarNote')+'</p>')+'</div><div class="gps-actions">'+
+   '<button type="button" id="gps-yes" class="action">'+ico(inRange?'check':'target')+'<span>'+t(inRange?'gpsYesBtn':'gpsRetry')+'</span></button>'+
+   '<div class="gps-row"><button type="button" id="gps-change" class="gps-secondary">'+t('gpsChangeBtn')+'</button>'+
+   '<button type="button" id="gps-browse" class="gps-secondary">'+t('gpsBrowseBtn')+'</button></div>'+
+   (inRange?'':'<button type="button" id="gps-switch-demo" class="gps-ghost">'+t('gpsTryDemoBtn')+'</button>')+'</div>';
  $('#gpsmodal').hidden=false;
  chosen=place;
  render();
- $('#gps-yes').onclick=()=>{closeGpsModal();openQuickScreen(place)};
+ $('#gps-yes').onclick=()=>{
+   if(!inRange){openGpsWelcome(true);return}
+   closeGpsModal();
+   openQuickScreen(place);
+ };
  $('#gps-change').onclick=()=>showGpsPicker();
  $('#gps-browse').onclick=()=>closeGpsModal();
  const switchDemoBtn=$('#gps-switch-demo');
@@ -550,7 +568,7 @@ function openQuickScreen(place){
  activeQuickPlace=place;
  chosen=place;
  $('#qs-backlabel').textContent=t('qsBack');
- $('#qs-kicker').textContent=(demo?t('sheetPractice'):t('qsKicker'));
+ $('#qs-kicker').textContent=demo?t('sheetPractice'):radiusLabel(place);
  $('#qs-title').textContent=t('qsTitle');
  $('#qs-placepill').innerHTML=icon(place)+'<span>'+place.name+'</span>';
  const values=place.kind==='parking'?['spaces','full']:['quiet','busy','open','closed'];
@@ -583,13 +601,13 @@ async function performReport(p,status,onProgress){
    try{sessionStorage.setItem(demoKey,JSON.stringify(demoRows.filter(x=>x.own)))}catch{}
  }else{
    if(!ready){await refresh();if(!ready)throw Error(t('errBoardOffline'))}
-   let position=lastGpsFix&&Date.now()-lastGpsFix.capturedAt<55000?lastGpsFix:null;
-   if(!position){
+   let position=lastGpsFix;
+   if(!position || Date.now()-position.measuredAt>=55000 || !coverageAt(p,position.lat,position.lon).inRange){
      onProgress?.(t('checkingGps'));
-     position=await here();
-     lastGpsFix={...position,capturedAt:Date.now()};
-     map.setUserLocation(position.lat,position.lon);
+     position=await readGpsFix();
    }
+   const match=coverageAt(p,position.lat,position.lon);
+   if(!match.inRange)throw Error(outsideMessage(match));
    onProgress?.(t('savingReport'));
    const r=await fetch('/api/report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({place:p.id,status,lat:position.lat,lon:position.lon,accuracy:position.accuracy,measuredAt:position.measuredAt})});
    const data=await r.json();
@@ -709,18 +727,13 @@ async function locateNearest(onSelect){
  }
  toast(t('locating'));
  try{
-   const pos=await here();
-   lastGpsFix={...pos,capturedAt:Date.now()};
-   map.setUserLocation(pos.lat,pos.lon);
-   let nearest=places[0],best=Infinity;
-   for(const place of places){
-     const dist=distance(pos.lat,pos.lon,place.lat,place.lon);
-     if(dist<best){best=dist;nearest=place}
-   }
-   const distText=best<1000?Math.round(best)+' m':(best/1000).toFixed(1)+' km';
+   const pos=await readGpsFix();
+   const match=matchLocation(pos.lat,pos.lon);
+   if(!match.inRange){toast(outsideMessage(match));return}
+   const {place:nearest,distanceM}=match;
    if(onSelect)onSelect(nearest);
    else{filter='all';selectPlace(nearest.id)}
-   toast(t('nearestPrefix')+' '+nearest.name+' ('+distText+')');
+   toast(t('nearestPrefix')+' '+nearest.name+' ('+formatDistance(distanceM)+')');
  }catch(e){toast(e.message||t('errGeoOther'))}
 }
 
@@ -799,14 +812,14 @@ function openSheet(){
  let place,selected;
  function showOptions(){
    place=places.find(p=>p.id===select.value);selected=null;send.disabled=true;send.textContent=t('chooseStatus');
-   $('#feedback').textContent=demo?t('hintDemo'):t('hintLive');
+   $('#feedback').textContent=demo?t('hintDemo'):radiusLabel(place);
    const values=place.kind==='parking'?['spaces','full']:['quiet','busy','open','closed'];
    options.innerHTML=values.map(value=>'<button type="button" class="pick tone-'+value+'" data-status="'+value+'" aria-pressed="false"><span class="pick-label"><span class="pick-dot" aria-hidden="true"></span><span class="pick-text"><span>'+statusLabel(value)+'</span><small class="pick-desc">'+statusDesc(value)+'</small></span></span><i class="choice-mark" aria-hidden="true"></i></button>').join('');
    for(const button of options.children)button.onclick=()=>{
      selected=button.dataset.status;
      for(const b of options.children)b.setAttribute('aria-pressed',String(b===button));
      send.disabled=false;send.textContent=t('sharePrefix')+' “'+statusLabel(selected)+'”';
-     $('#feedback').textContent=place.name+' · '+(demo?t('sheetPractice'):t('oneGpsCheck'));
+     $('#feedback').textContent=place.name+' · '+(demo?t('sheetPractice'):radiusLabel(place));
    };
  }
  $('#modalgps').onclick=()=>locateNearest(nearest=>{select.value=nearest.id;showOptions()});
@@ -814,10 +827,17 @@ function openSheet(){
  sheet.showModal();
 }
 
-function here(){return new Promise((res,rej)=>{
- if(!navigator.geolocation)return rej(Error(t('errNoGeo')));
- navigator.geolocation.getCurrentPosition(pos=>res({lat:pos.coords.latitude,lon:pos.coords.longitude,accuracy:pos.coords.accuracy,measuredAt:pos.timestamp}),err=>rej(Error(err.code===1?t('errGeoDenied'):err.code===3?t('errGeoTimeout'):t('errGeoOther'))),{enableHighAccuracy:true,maximumAge:0,timeout:13000});
-})}
+async function readGpsFix(){
+ if(!navigator.geolocation)throw Error(t('errNoGeo'));
+ const pos=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,
+   err=>reject(Error(t(err.code===1?'errGeoDenied':err.code===3?'errGeoTimeout':'errGeoOther'))),
+   {enableHighAccuracy:true,maximumAge:0,timeout:13000}));
+ const fix={lat:pos.coords.latitude,lon:pos.coords.longitude,accuracy:pos.coords.accuracy,measuredAt:pos.timestamp};
+ if(!isUsableFix(fix))throw Error(t('gpsImprecise'));
+ lastGpsFix=fix;
+ map.setUserLocation(fix.lat,fix.lon);
+ return fix;
+}
 
 async function submit(p,status){
  if(posting)return;posting=true;const token=modalToken;

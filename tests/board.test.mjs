@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {emptyBoard,handle} from '../lib/board.mjs';
-import {places,summarize,profile} from '../public/campus/catalog.mjs';
+import {places,summarize,profile,coverageAt,matchLocation} from '../public/campus/catalog.mjs';
 const origin='https://test.example';
 function memory(){let state=emptyBoard();return {async read(){return {state:structuredClone(state),etag:state.seq}},async save(next,etag){if(state.seq!==etag)return false;state=next;return true}}}
 const now=1800000000000;
@@ -22,6 +22,68 @@ test('proximity, accuracy, timestamp and matching place type are required',async
  assert.equal((await report(db,cookie,p,'full')).status,400);
  assert.equal((await report(db,'',p,'quiet')).status,403);
 });
+test('the map and report API agree one metre inside and outside every place radius',async()=>{
+ const db=memory(),{cookie}=await visit(db);
+ for(const place of places){
+  assert.ok(Number.isFinite(place.radiusM) && place.radiusM>1,place.name);
+  const status=place.kind==='parking'?'spaces':'quiet';
+  for(const [offset,expectedInRange,expectedStatus] of [[1,false,422],[-1,true,201]]){
+   const lat=place.lat+(place.radiusM+offset)/111195;
+   const check=coverageAt(place,lat,place.lon);
+   assert.equal(check.inRange,expectedInRange,place.name);
+   const response=await report(db,cookie,place,status,{lat});
+   assert.equal(response.status,expectedStatus,place.name);
+  }
+ }
+});
+
+test('mapped approaches at DSI, Cengal and KTR Blok K11 match the requested place and accept reports',async()=>{
+ const db=memory(),{cookie}=await visit(db);
+ const samples=[
+  {placeId:'park-dsi',lat:1.5578444,lon:103.6394075,status:'spaces'},
+  {placeId:'cengal',lat:1.5608135,lon:103.6320846,status:'busy'},
+  {placeId:'park-k11',lat:1.5635338,lon:103.6268342,status:'full'}
+ ];
+ for(const {placeId,lat,lon,status} of samples){
+  const match=matchLocation(lat,lon);
+  assert.equal(match.place.id,placeId);
+  assert.equal(match.inRange,true,placeId);
+  assert.equal((await report(db,cookie,match.place,status,{lat,lon})).status,201,placeId);
+ }
+});
+
+test('auto-match prefers the nearest eligible place and labels off-campus suggestions as outside',()=>{
+ const eastOfMeranti=matchLocation(1.55965,103.63442);
+ assert.equal(eastOfMeranti.place.id,'meranti');
+ assert.equal(eastOfMeranti.inRange,true);
+ const atZus=matchLocation(1.55959,103.63386);
+ assert.equal(atZus.place.id,'zus');
+ assert.equal(atZus.inRange,true);
+ const southOfCampus=matchLocation(1.55,103.63);
+ assert.equal(southOfCampus.place.id,'park-cp1');
+ assert.equal(southOfCampus.inRange,false);
+});
+
+test('separate car parks exclude each other’s centre pins',()=>{
+ for(const [a,b] of [['park-dsi','park-psz'],['park-n24','park-n28']]){
+  const first=places.find(p=>p.id===a),second=places.find(p=>p.id===b);
+  assert.equal(coverageAt(first,second.lat,second.lon).inRange,false,a);
+  assert.equal(coverageAt(second,first.lat,first.lon).inRange,false,b);
+ }
+});
+
+test('the API checks the selected outlet radius even when the surrounding food court covers the fix',async()=>{
+ const db=memory(),{cookie}=await visit(db);
+ const outlet=places.find(p=>p.id==='zus');
+ const point={lat:1.55965,lon:103.63442,accuracy:65};
+ const outside=await report(db,cookie,outlet,'quiet',{...point,radiusM:500});
+ assert.equal(outside.status,422);
+ assert.match((await outside.json()).error,/45 m.*ZUS Coffee/);
+ const foodCourt=places.find(p=>p.id==='meranti');
+ assert.equal((await report(db,cookie,foodCourt,'quiet',{...point,accuracy:66})).status,422);
+ assert.equal((await report(db,cookie,foodCourt,'quiet',point)).status,201);
+});
+
 test('concurrent submissions only award once and independent service reports stay available',async()=>{
  const db=memory(),{cookie}=await visit(db),p=places[0];
  assert.deepEqual((await Promise.all([report(db,cookie,p,'busy'),report(db,cookie,p,'busy')])).map(x=>x.status).sort(),[201,429]);
