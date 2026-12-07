@@ -34,7 +34,7 @@ const I18N={
   studentReports:'Student reports',sampleReports:'Sample reports',offline:'Offline',
   refresh:'Refresh',boardUpdated:'Board updated',
   campusMapTab:'Live Map',googleMapTab:'Google Map',openGmapExt:'Open in Google Maps ↗',
-  checkIn:'Check in',hideMap:'Hide',showMap:'Show',keyOk:'Quiet',keyMix:'Mixed',keyWarn:'Busy',
+  checkIn:'Check in',hideMap:'Hide',showMap:'Show',keyOk:'Quiet',keyMix:'Mixed',keyWarn:'Busy',keyAvailable:'Available',keyBusyFull:'Busy / Full',
   placesHeading:'Places',filterAll:'All',filterFood:'Food',filterParking:'Parking',
   freshAll:'Confirmed quiet places or free parking',freshFood:'Confirmed quiet places only',freshPark:'Confirmed spaces only',
   recentHeading:'Latest observations',recentEmpty:'Fresh observations will appear here after an on-site report.',
@@ -94,7 +94,7 @@ const I18N={
   studentReports:'Laporan pelajar',sampleReports:'Laporan contoh',offline:'Luar talian',
   refresh:'Muat semula',boardUpdated:'Status dikemas kini',
   campusMapTab:'Peta Langsung',googleMapTab:'Google Map',openGmapExt:'Buka di Google Maps ↗',
-  checkIn:'Daftar lokasi',hideMap:'Sembunyi',showMap:'Papar',keyOk:'Lengang',keyMix:'Bercampur',keyWarn:'Sesak',
+  checkIn:'Daftar lokasi',hideMap:'Sembunyi',showMap:'Papar',keyOk:'Lengang',keyMix:'Bercampur',keyWarn:'Sesak',keyAvailable:'Tersedia',keyBusyFull:'Sesak / Penuh',
   placesHeading:'Lokasi',filterAll:'Semua',filterFood:'Makanan',filterParking:'Parkir',
   freshAll:'Lokasi lengang atau parkir kosong yang disahkan',freshFood:'Lokasi lengang disahkan sahaja',freshPark:'Parkir ada kosong disahkan sahaja',
   recentHeading:'Laporan terkini',recentEmpty:'Laporan baharu akan muncul selepas kemas kini di lokasi.',
@@ -154,7 +154,7 @@ const I18N={
   studentReports:'学生实况',sampleReports:'演示数据',offline:'离线',
   refresh:'刷新',boardUpdated:'看板已更新',
   campusMapTab:'校园实景图',googleMapTab:'Google 地图',openGmapExt:'在 Google Maps 打开 ↗',
-  checkIn:'定位速报',hideMap:'收起',showMap:'展开',keyOk:'顺畅',keyMix:'有分歧',keyWarn:'拥挤',
+  checkIn:'定位速报',hideMap:'收起',showMap:'展开',keyOk:'顺畅',keyMix:'有分歧',keyWarn:'拥挤',keyAvailable:'可用',keyBusyFull:'人多／已满',
   placesHeading:'地点列表',filterAll:'全部',filterFood:'餐饮',filterParking:'停车',
   freshAll:'仅看已确认人少或有空位',freshFood:'仅看已确认人少的餐饮',freshPark:'仅看已确认有空位的停车区',
   recentHeading:'最新动态',recentEmpty:'有同学现场上报后，最新状态会显示在这里。',
@@ -396,10 +396,10 @@ function render(){
  });
  if(list.length&&!list.some(place=>place.id===chosen.id))chosen=list[0];
  const p=chosen;
- const parkingLegend=filter==='parking' || (filter==='all' && p.kind==='parking');
- $('[data-key="ok"]').textContent=parkingLegend?statusLabel('spaces'):t('keyOk');
+ $('[data-key="ok"]').textContent=filter==='all'?t('keyAvailable'):filter==='parking'?statusLabel('spaces'):t('keyOk');
  $('[data-key="mix"]').textContent=t('keyMix');
- $('[data-key="warn"]').textContent=parkingLegend?statusLabel('full'):t('keyWarn');
+ $('[data-key="warn"]').textContent=filter==='all'?t('keyBusyFull'):filter==='parking'?statusLabel('full'):t('keyWarn');
+ $('[data-key="idle"]').textContent=t('needsUpdate');
  $('#dockplace').textContent=p.name;
  $('#quickreport span').textContent=demo?t('tryUpdate'):t('shareUpdate');
  const d=$('#detail');

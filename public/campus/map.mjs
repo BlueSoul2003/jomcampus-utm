@@ -198,8 +198,7 @@ export function campusMap(canvas, overlay, choose) {
       btn.setAttribute('aria-label', label);
       btn.setAttribute('aria-pressed', String(isSel));
       btn.title = label;
-      btn.innerHTML = categoryMark(p.kind) + (isSel ? '<span>'+p.name+'</span>' : '') +
-        (tone==='idle' ? '' : '<i class="pindot" aria-hidden="true"></i>');
+      btn.innerHTML = categoryMark(p.kind) + (isSel ? '<span>'+p.name+'</span>' : '');
       btn.style.left = Math.round(px) + 'px';
       btn.style.top = Math.round(py) + 'px';
       btn.onclick = () => choose(p.id);

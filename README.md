@@ -25,7 +25,7 @@ At UTM Johor Bahru, students regularly walk across campus to **Arked Meranti**, 
 ## Key Features
 
 - **32 UTM locations** cover 16 food venues and 16 parking zones. Students can search by name or filter by category.
-- **Food and parking on the map.** A terracotta circle with cutlery marks food venues. A blue square with a P marks parking. Across all 32 places, status dots and badges show **Busy**, **Closed** and **Full** in red, and **Quiet**, **Open** and **Spaces available** in blue. A single report is labelled **Unconfirmed**. Conflicting reports appear in amber. Select a place for details or its Google Map.
+- **Food and parking on the map.** The whole pin shows the latest reported status. A red **P** square means full parking. A red cutlery circle means a busy food venue, with a small no-entry badge for a reported closure. Blue means quiet, open or spaces available. Amber means reports disagree. Grey means the map has no current status for that place. A single report is labelled **Unconfirmed** in the details.
 - **Optional verified journal.** Open **Sign in → Create account** in Live mode and confirm the email link. Any email address is welcome. Signing in on another device restores XP, stamps and the number of reports. To keep earlier guest progress, select **My account → Add this device’s progress** on the browser where those reports were made.
 - **4-Step On-Site Quick Check-In**:
   1. Optional GPS check-in prompt on entry (or anytime via **Check in**)
