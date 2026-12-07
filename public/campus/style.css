@@ -705,6 +705,7 @@ nav {
 .kdot.ok { background: var(--ok-ink); }
 .kdot.mix { background: var(--mix-ink); border-radius: 1.5px; transform: rotate(45deg); }
 .kdot.warn { background: var(--warn-ink); }
+.mapkey .full { color: var(--warn-ink); }
 
 .tools {
   position: absolute;
