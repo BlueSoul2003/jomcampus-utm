@@ -2831,8 +2831,9 @@ var accountCopy = {
     loading: "Loading sign-in\u2026",
     unavailable: "Sign-in is temporarily unavailable. You can still browse campus.",
     offline: "Practice mode keeps reports on this device. Switch to Live to sign in.",
-    badLink: "This email link is invalid or has expired. Request a fresh link.",
-    denied: "Check your email and password. If you just signed up, open your verification email first.",
+    badLink: "This email link is invalid or has already been used. If you verified your email, sign in with your password.",
+    denied: "Check your email and password.",
+    needsConfirmation: "Open the verification link in your registration email, then sign in.",
     failed: "Unable to complete this action. Please try again.",
     limited: "Too many attempts. Please wait before trying again.",
     signupError: "Unable to create this account. Check your email and password, or try signing in.",
@@ -2876,8 +2877,9 @@ var accountCopy = {
     loading: "Memuatkan log masuk\u2026",
     unavailable: "Log masuk tidak tersedia buat sementara. Anda masih boleh melihat peta kampus.",
     offline: "Mod latihan menyimpan laporan pada peranti ini. Tukar ke mod Langsung untuk log masuk.",
-    badLink: "Pautan ini tidak sah atau telah tamat tempoh. Minta pautan baharu.",
-    denied: "Semak e-mel dan kata laluan. Jika baru mendaftar, buka e-mel pengesahan dahulu.",
+    badLink: "Pautan ini tidak sah atau telah digunakan. Jika e-mel sudah disahkan, log masuk dengan kata laluan anda.",
+    denied: "Semak e-mel dan kata laluan.",
+    needsConfirmation: "Buka pautan pengesahan dalam e-mel pendaftaran, kemudian log masuk.",
     failed: "Tindakan ini gagal. Sila cuba lagi.",
     limited: "Terlalu banyak percubaan. Sila tunggu sebelum mencuba lagi.",
     signupError: "Akaun gagal dicipta. Semak e-mel dan kata laluan atau cuba log masuk.",
@@ -2921,8 +2923,9 @@ var accountCopy = {
     loading: "\u6B63\u5728\u52A0\u8F7D\u767B\u5F55\u529F\u80FD\u2026",
     unavailable: "\u767B\u5F55\u6682\u65F6\u4E0D\u53EF\u7528\u3002\u4F60\u4ECD\u53EF\u6D4F\u89C8\u6821\u56ED\u5730\u56FE\u3002",
     offline: "\u7EC3\u4E60\u8BB0\u5F55\u4FDD\u5B58\u5728\u672C\u8BBE\u5907\u3002\u8BF7\u5207\u6362\u5230\u5B9E\u65F6\u6A21\u5F0F\u540E\u767B\u5F55\u3002",
-    badLink: "\u90AE\u4EF6\u94FE\u63A5\u65E0\u6548\u6216\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u7533\u8BF7\u65B0\u94FE\u63A5\u3002",
-    denied: "\u8BF7\u6838\u5BF9\u90AE\u7BB1\u548C\u5BC6\u7801\u3002\u521A\u6CE8\u518C\u7684\u7528\u6237\u8BF7\u5148\u6253\u5F00\u9A8C\u8BC1\u90AE\u4EF6\u3002",
+    badLink: "\u8FD9\u4E2A\u90AE\u4EF6\u94FE\u63A5\u65E0\u6548\u6216\u5DF2\u4F7F\u7528\u3002\u5982\u679C\u90AE\u7BB1\u5DF2\u7ECF\u9A8C\u8BC1\uFF0C\u8BF7\u7528\u539F\u5BC6\u7801\u767B\u5F55\u3002",
+    denied: "\u8BF7\u6838\u5BF9\u90AE\u7BB1\u548C\u5BC6\u7801\u3002",
+    needsConfirmation: "\u8BF7\u6253\u5F00\u6CE8\u518C\u90AE\u4EF6\u4E2D\u7684\u9A8C\u8BC1\u94FE\u63A5\uFF0C\u7136\u540E\u767B\u5F55\u3002",
     failed: "\u64CD\u4F5C\u672A\u5B8C\u6210\uFF0C\u8BF7\u91CD\u8BD5\u3002",
     limited: "\u5C1D\u8BD5\u6B21\u6570\u8FC7\u591A\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5\u3002",
     signupError: "\u6CE8\u518C\u5931\u8D25\u3002\u8BF7\u68C0\u67E5\u90AE\u7BB1\u548C\u5BC6\u7801\uFF0C\u6216\u5C1D\u8BD5\u767B\u5F55\u3002",
@@ -3080,8 +3083,8 @@ function createAccountUI({ getLanguage, isDemo, onAuthChange }) {
     if (view2 === "badLink") {
       title.textContent = t2.account;
       paragraph(t2.badLink);
-      primary(t2.recover, () => select("recover"));
-      body.append(button(t2.back, () => select("login")));
+      primary(t2.back, () => select("login"));
+      body.append(button(t2.recover, () => select("recover")));
       return;
     }
     if (view2 !== "reset" && !settings?.providers.email) {
@@ -3222,7 +3225,13 @@ function createAccountUI({ getLanguage, isDemo, onAuthChange }) {
         if (claimed) message("claimed");
       } else if (action === "refresh") await updateSession(true, clientEmail);
     } catch (err) {
-      message(err?.status === 429 ? "limited" : action === "login" ? "denied" : action === "signup" ? "signupError" : "failed");
+      const status = err?.status ?? err?.cause?.status;
+      if (status === 429) message("limited");
+      else if (action === "login" && [400, 401, 403].includes(status)) {
+        const detail = err.cause?.json?.error_description || err.message;
+        message(/(?:email|user).*not confirmed|unconfirmed/i.test(detail) ? "needsConfirmation" : "denied");
+      } else if (action === "login") message("unavailable");
+      else message(action === "signup" ? "signupError" : "failed");
     } finally {
       setBusy(false);
       if (!notice) feedback.textContent = "";

@@ -12,7 +12,7 @@ const accountCopy = {
   claim:'Add this device’s progress', claimHelp:'This browser has guest progress. Add it only if it belongs to you.',
   wait:'Checking your account…', unconfirmed:'Could not verify this session. Retry or sign in again.',expired:'Your session ended. Sign in again to use your account.', loading:'Loading sign-in…', unavailable:'Sign-in is temporarily unavailable. You can still browse campus.',
   offline:'Practice mode keeps reports on this device. Switch to Live to sign in.',
-  badLink:'This email link is invalid or has expired. Request a fresh link.', denied:'Check your email and password. If you just signed up, open your verification email first.',
+  badLink:'This email link is invalid or has already been used. If you verified your email, sign in with your password.', denied:'Check your email and password.', needsConfirmation:'Open the verification link in your registration email, then sign in.',
   failed:'Unable to complete this action. Please try again.', limited:'Too many attempts. Please wait before trying again.',
   signupError:'Unable to create this account. Check your email and password, or try signing in.', busy:'Please wait…'
  },
@@ -29,7 +29,7 @@ const accountCopy = {
   claim:'Tambah kemajuan peranti ini', claimHelp:'Pelayar ini menyimpan kemajuan tetamu. Tambah hanya jika kemajuan ini milik anda.',
   wait:'Menyemak akaun…', unconfirmed:'Sesi ini belum dapat disahkan. Cuba lagi atau log masuk semula.',expired:'Sesi anda telah tamat. Log masuk semula untuk menggunakan akaun anda.', loading:'Memuatkan log masuk…', unavailable:'Log masuk tidak tersedia buat sementara. Anda masih boleh melihat peta kampus.',
   offline:'Mod latihan menyimpan laporan pada peranti ini. Tukar ke mod Langsung untuk log masuk.',
-  badLink:'Pautan ini tidak sah atau telah tamat tempoh. Minta pautan baharu.', denied:'Semak e-mel dan kata laluan. Jika baru mendaftar, buka e-mel pengesahan dahulu.',
+  badLink:'Pautan ini tidak sah atau telah digunakan. Jika e-mel sudah disahkan, log masuk dengan kata laluan anda.', denied:'Semak e-mel dan kata laluan.', needsConfirmation:'Buka pautan pengesahan dalam e-mel pendaftaran, kemudian log masuk.',
   failed:'Tindakan ini gagal. Sila cuba lagi.', limited:'Terlalu banyak percubaan. Sila tunggu sebelum mencuba lagi.',
   signupError:'Akaun gagal dicipta. Semak e-mel dan kata laluan atau cuba log masuk.', busy:'Sila tunggu…'
  },
@@ -45,7 +45,7 @@ const accountCopy = {
   claim:'导入此设备的进度', claimHelp:'这个浏览器存有访客进度。如果是你自己的记录，可以将它导入账户。',
   wait:'正在核对账户…', unconfirmed:'暂时无法验证本次登录。请重试或重新登录。',expired:'本次登录已失效，请重新登录。', loading:'正在加载登录功能…', unavailable:'登录暂时不可用。你仍可浏览校园地图。',
   offline:'练习记录保存在本设备。请切换到实时模式后登录。',
-  badLink:'邮件链接无效或已过期，请申请新链接。', denied:'请核对邮箱和密码。刚注册的用户请先打开验证邮件。',
+  badLink:'这个邮件链接无效或已使用。如果邮箱已经验证，请用原密码登录。', denied:'请核对邮箱和密码。', needsConfirmation:'请打开注册邮件中的验证链接，然后登录。',
   failed:'操作未完成，请重试。', limited:'尝试次数过多，请稍后重试。', signupError:'注册失败。请检查邮箱和密码，或尝试登录。', busy:'请稍候…'
  }
 };
@@ -184,8 +184,8 @@ export function createAccountUI({getLanguage,isDemo,onAuthChange}) {
    primary(t.back,()=>select('login'));return;
   }
   if(view==='badLink'){
-   title.textContent=t.account;paragraph(t.badLink);primary(t.recover,()=>select('recover'));
-   body.append(button(t.back,()=>select('login')));return;
+   title.textContent=t.account;paragraph(t.badLink);primary(t.back,()=>select('login'));
+   body.append(button(t.recover,()=>select('recover')));return;
   }
   if(view!=='reset' && !settings?.providers.email){
    title.textContent=t.signIn;paragraph(!settings?t.loading:t.unavailable);
@@ -279,7 +279,13 @@ export function createAccountUI({getLanguage,isDemo,onAuthChange}) {
     if(claimed)message('claimed');
    }else if(action==='refresh')await updateSession(true,clientEmail);
   }catch(err){
-   message(err?.status===429?'limited':action==='login'?'denied':action==='signup'?'signupError':'failed');
+   const status=err?.status ?? err?.cause?.status;
+   if(status===429)message('limited');
+   else if(action==='login' && [400,401,403].includes(status)){
+    const detail=err.cause?.json?.error_description || err.message;
+    message(/(?:email|user).*not confirmed|unconfirmed/i.test(detail)?'needsConfirmation':'denied');
+   }else if(action==='login')message('unavailable');
+   else message(action==='signup'?'signupError':'failed');
   }finally{
    setBusy(false);if(!notice)feedback.textContent='';
   }

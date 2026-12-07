@@ -1,5 +1,5 @@
 import {getStore, getDeployStore} from '@netlify/blobs';
-import {getUser} from '@netlify/identity';
+import {getJournalUser} from '../../lib/journal-identity.mjs';
 import {handle, emptyBoard} from '../../lib/board.mjs';
 
 export default async function(request, context) {
@@ -20,7 +20,8 @@ export default async function(request, context) {
         return result.modified;
       }
     };
-    return await handle(request, store, Date.now(), await getUser());
+    const user = await getJournalUser(context.cookies.get('nf_jwt'), context.site.url || process.env.URL);
+    return await handle(request, store, Date.now(), user);
   } catch {
     return Response.json({error: 'The live board is temporarily unavailable.'}, {
       status: 503, headers: {'Cache-Control': 'no-store'}
