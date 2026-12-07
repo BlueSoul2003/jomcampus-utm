@@ -5,7 +5,7 @@
 > **[Open Live App →](https://jomcampus-utm.netlify.app/)** &nbsp;·&nbsp; **[Try Interactive Demo (Off-Campus) →](https://jomcampus-utm.netlify.app/?demo=1&place=meranti)** &nbsp;·&nbsp; **[Download Offline Demo HTML](https://github.com/BlueSoul2003/jomcampus-utm/raw/refs/heads/main/JomCampus-Demo.html)**
 
 <p align="center">
-  <img src="docs/screenshots/mobile-map.png" alt="JomCampus live UTM street map with 31 locations" width="240" />
+  <img src="docs/screenshots/mobile-map.png" alt="JomCampus campus guide on a phone" width="240" />
   &nbsp;&nbsp;
   <img src="docs/screenshots/mobile-quick.png" alt="Full-screen one-tap quick status buttons" width="240" />
   &nbsp;&nbsp;
@@ -25,7 +25,8 @@ At UTM Johor Bahru, students regularly walk across campus to **Arked Meranti**, 
 ## Key Features
 
 - **32 UTM locations** cover 16 food venues and 16 parking zones. Students can search by name or filter by category.
-- **Live Street Map + Embedded Google Map**: Interactive OpenStreetMap campus view with minimal status-colored pins (`Quiet / Spaces` in blue, `Mixed` in amber, `Busy / Full` in crimson), plus an in-card **Google Map** tab so users never get bounced out of the app.
+- **Food and parking on the map.** A terracotta circle with cutlery marks food venues. A blue square with a P marks parking. The same symbols appear in the filters, directory, GPS check-in and report screen. A separate dot indicates the current conditions. Select a place for details or its Google Map.
+- **Optional verified journal.** Open **Sign in → Create account** in Live mode and confirm the email link. Any email address is welcome. Signing in on another device restores XP, stamps and the number of reports. To keep earlier guest progress, select **My account → Add this device’s progress** on the browser where those reports were made.
 - **4-Step On-Site Quick Check-In**:
   1. Optional GPS check-in prompt on entry (or anytime via **Check in**)
   2. Confirm the nearest place whose check-in area covers your GPS reading. If none covers it, the app shows the nearest pin, its distance, and its reporting radius.
@@ -64,9 +65,9 @@ The radii are initial operating estimates. For mapped lots such as L50 and B11, 
 | Mechanism | How It Works |
 | --- | --- |
 | **On-site GPS check (zero coordinate storage)** | The server checks the selected place’s radius, GPS accuracy (≤ 65 m) and fix age (≤ 90 s). It discards the coordinates after validation. |
-| **Privacy-safe browser identity** | Uses a first-party `HttpOnly` cookie (`jom_scout`) — no login, no email, and no personal identifiers exposed on the public board. |
+| **Guest and signed-in journals** | Guests use a first-party `HttpOnly` cookie (`jom_scout`). Netlify Identity handles accounts and requires email confirmation. The app links signed-in progress to a private account key. Public reports show the place, status and time. |
 | **Automatic freshness expiry** | Crowd reports expire after **20 min**, parking after **10 min**, and opening status after **60 min**. Closing a venue clears older crowd votes. |
-| **Two-browser corroboration** | A single browser report is marked **Unconfirmed** (with a 1-tap **Still true · Confirm** button). Two matching browsers within 5 minutes upgrade it to **Corroborated**; disagreements mark it **Mixed** and exclude it from recommendations. |
+| **Independent reports** | Two matching reporters within five minutes corroborate a status. Repeat reports from the same signed-in account count as one reporter, even across devices. Conflicting observations display as **Mixed**. |
 | **Scout rewards (Octalysis-inspired)** | First eligible report earns **+10 XP** (15-min XP cooldown per place, 10-min repeat cooldown per dimension), levels up every **50 XP** (*Freshie Scout → Arked Explorer → Parking Hero → UTM Legend*), and unlocks unique campus stamps. |
 
 ---
@@ -76,7 +77,7 @@ The radii are initial operating estimates. For mapped lots such as L50 and B11, 
 Requires **Node.js 22.12+**.
 
 ```bash
-npm install          # install @netlify/blobs for full-stack bundling
+npm ci               # install pinned browser, function and build dependencies
 npm start            # start local full-stack server at http://127.0.0.1:4178
 npm test             # run API, proximity, trust, TTL and privacy tests
 npm run check        # run tests, build dist/web, and export standalone offline Demo
@@ -88,6 +89,8 @@ Verify the live production deployment:
 npm run smoke -- https://jomcampus-utm.netlify.app
 ```
 
+Email signup and recovery use the hosted Netlify site. In **Project → Identity → Registration**, use **Open** registration and **Required** email confirmation. The local server supports guest reporting. The standalone Demo keeps practice progress on the device. [Netlify Identity setup](https://docs.netlify.com/manage/security/secure-access-to-sites/identity/get-started/)
+
 ---
 
 ## Project Structure
@@ -97,13 +100,14 @@ public/campus/
   index.html         # App shell, map card, guided GPS modal, quick buttons & XP overlay
   style.css          # Apple HIG-inspired responsive UI (320px–desktop)
   app.mjs            # Tri-language state, 4-step check-in flow, 1-tap confirm & polling
+  account.mjs        # Sign-in, verification links, password recovery and guest progress transfer
   map.mjs            # Zero-dependency Web Mercator street map + status pins
   catalog.mjs        # UTM locations, GPS radii, matching, TTL and corroboration rules
   discovery.mjs      # Freshness filtering, recommendations & shareable place URLs
   manifest.json      # Installable PWA metadata
 lib/board.mjs        # Shared board state, GPS proximity validation & conditional writes
 netlify/functions/
-  campus.mjs         # Netlify Functions API (/api/board, /api/report) backed by Netlify Blobs
+  campus.mjs         # Board, report and account claim endpoints backed by Netlify Blobs
 tests/               # Node tests for reporting, proximity, discovery and corroboration
 scripts/             # Local dev server, build, offline HTML exporter, smoke test & release zip
 ```
@@ -115,6 +119,7 @@ scripts/             # Local dev server, build, offline HTML exporter, smoke tes
 - **Competition**: [ILMUcode: Jom Bina](https://hackathon.ilmu.ai/competitions/2) (submission deadline: **8 December 2026, 12:00 MYT**)
 - **Team checklist & assignments**: [competition/TEAM.md](competition/TEAM.md)
 - **Live deployment**: [jomcampus-utm.netlify.app](https://jomcampus-utm.netlify.app/) · [Netlify Deploys](https://app.netlify.com/projects/jomcampus-utm/deploys)
+- **Verified journals and map categories, 7 Dec 2026.** The live registration form accepts any email and requires confirmation. All 26 automated checks passed. Two isolated browser sessions shared a claimed journal using the real SDK with a simulated mail provider. Real inbox delivery is pending a phone check. [Open the journal](https://jomcampus-utm.netlify.app/#journal) · [Verified deployment](https://app.netlify.com/projects/jomcampus-utm/deploys/6b161139d27dae671aac97d4)
 - **GPS release, 7 Dec 2026.** All 20 tests passed, including both sides of every venue boundary. In mobile Chromium, the same simulated DSI parking position that received HTTP 422 in the old version received HTTP 201 in this release. The Cengal and Blok K11 approaches also passed. The production smoke check passed. The live API returned each tested venue’s own radius for out-of-area requests. Next, check those three approaches on two phones on campus. [Verified deployment](https://app.netlify.com/projects/jomcampus-utm/deploys/6b160cbdaa9af418c5ac9440)
 - **Verified checks (6 Dec 2026)**: 15/15 automated unit tests passing, production `npm run smoke` passing (frontend + `campus` function `/api/board` & `/api/report`), headless Chrome checks passing across `320px`, `390px`, `430px`, `1280px`, and standalone offline HTML.
 

@@ -9,7 +9,7 @@ for command in (["node", "--test"], ["node", "scripts/build.mjs"], ["node", "scr
 
 archive = root / "dist/release/JomCampus-build.zip"
 archive.parent.mkdir(parents=True, exist_ok=True)
-paths = [root / "netlify.toml", root / "package.json"]
+paths = [root / "netlify.toml", root / "package.json", root / "package-lock.json", root / "public/campus/manifest.json"]
 for directory in ("lib", "netlify", "public", "scripts", "tests"):
     paths.extend(p for p in sorted((root / directory).rglob("*"))
                  if p.is_file() and p.suffix in {".mjs", ".css", ".html", ".svg", ".webp"})

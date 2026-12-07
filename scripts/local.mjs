@@ -22,7 +22,8 @@ http.createServer(async(req,res)=>{
    res.writeHead(result.status,Object.fromEntries(result.headers));res.end(await result.text());return;
   }
   const name=url.pathname==='/'?'index.html':url.pathname.replace(/^\/campus\//,'');
-  if(!/^[\w.-]+$/.test(name)||!Object.hasOwn(types,path.extname(name))||!fs.existsSync(path.join(assets,name))){res.writeHead(404);return res.end()}
-  res.writeHead(200,{'Content-Type':types[path.extname(name)],'Cache-Control':'no-store'});fs.createReadStream(path.join(assets,name)).pipe(res);
+  const assetDir=name==='identity-client.mjs'?path.join(project,'dist','web','campus'):assets;
+  if(!/^[\w.-]+$/.test(name)||!Object.hasOwn(types,path.extname(name))||!fs.existsSync(path.join(assetDir,name))){res.writeHead(404);return res.end()}
+  res.writeHead(200,{'Content-Type':types[path.extname(name)],'Cache-Control':'no-store'});fs.createReadStream(path.join(assetDir,name)).pipe(res);
  }catch{res.writeHead(500);res.end('Server unavailable')}
 }).listen(port,'127.0.0.1',()=>console.log('JomCampus http://127.0.0.1:'+port));

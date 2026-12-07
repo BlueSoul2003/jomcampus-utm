@@ -11,6 +11,7 @@
   <link rel="manifest" href="/campus/manifest.json">
   <link rel="icon" href="/campus/mark.svg">
   <link rel="stylesheet" href="/campus/style.css">
+  <link rel="stylesheet" href="/campus/account.css">
 </head>
 <body>
   <header>
@@ -27,6 +28,7 @@
         <i data-icon="stamp"></i>
         <b id="xp">0 XP</b>
       </button>
+      <button type="button" id="accountentry" class="account-entry">Sign in</button>
     </div>
   </header>
 
@@ -66,6 +68,13 @@
       <div id="notice" role="status" hidden></div>
 
       <section id="mapview">
+        <div class="categorybar">
+          <div class="filters" role="group" aria-label="Filter places">
+            <button type="button" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" data-filter="food" aria-pressed="false"><i data-category-icon="food"></i><span class="filter-label">Food</span></button>
+            <button type="button" data-filter="parking" aria-pressed="false"><i data-category-icon="parking"></i><span class="filter-label">Parking</span></button>
+          </div>
+        </div>
         <div class="workspace">
           <div class="focusplace">
             <div class="mapcard" id="mapcard">
@@ -112,11 +121,6 @@
           <section class="directory">
             <div class="sectiontop">
               <h2><span id="placesheading">Places</span> <span id="placecount" class="countpill">32</span></h2>
-              <div class="filters" aria-label="Filter places">
-                <button type="button" data-filter="all" aria-pressed="true">All</button>
-                <button type="button" data-filter="food"><i data-icon="food"></i><span>Food</span></button>
-                <button type="button" data-filter="parking"><i data-icon="parking"></i><span>Parking</span></button>
-              </div>
             </div>
             <div class="searchwrap">
               <i class="searchico" data-icon="search"></i>
@@ -144,7 +148,7 @@
         </button>
       </div>
 
-      <section id="journal" hidden></section>
+      <section id="journal" hidden><div id="journalaccount"></div><div id="journalprogress"></div></section>
 
       <footer>
         <span>JomCampus</span>

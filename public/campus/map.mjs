@@ -30,6 +30,13 @@ function worldToLatLon(wx, wy, z) {
   return [lat, lon];
 }
 
+export function categoryMark(kind) {
+  const path = kind === 'parking'
+    ? 'M8 19V5h5a4.25 4.25 0 0 1 0 8.5H8'
+    : 'M5 3v5a3 3 0 0 0 6 0V3M8 3v6m0 2v10M19 3c-3 2-4 6-4 10h4m0-10v18';
+  return '<span class="category-mark '+kind+'" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="'+(kind==='parking'?3.5:2.3)+'"><path d="'+path+'"/></svg></span>';
+}
+
 export function campusMap(canvas, overlay, choose) {
   const ctx = canvas.getContext('2d');
   let centerLat = DEFAULT_CENTER[0];
@@ -38,7 +45,7 @@ export function campusMap(canvas, overlay, choose) {
   let selected = 'meranti';
   let filter = 'all';
   let visibleIds = null;
-  let statusTones = {};
+  let markerInfo = {};
   let userPos = null;
 
   const tileCache = new Map();
@@ -172,7 +179,6 @@ export function campusMap(canvas, overlay, choose) {
       ctx.stroke();
     }
 
-    // Render minimal Apple Maps circular markers; selected marker expands to callout pill
     overlay.replaceChildren();
     const marks = places.filter(p => (filter === 'all' || filter === p.kind) && (!visibleIds || visibleIds.includes(p.id)));
     const offsetFactor = zoom >= 17.4 ? 0 : zoom <= 15.8 ? 1 : (17.4 - zoom) / 1.6;
@@ -184,17 +190,16 @@ export function campusMap(canvas, overlay, choose) {
         py += off[1] * offsetFactor;
       }
       if (px < -40 || px > w + 40 || py < -30 || py > h + 40) continue;
-      const tone = statusTones[p.id] || 'idle';
+      const {tone = 'idle', label = p.name} = markerInfo[p.id] || {};
       const isSel = p.id === selected;
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'pin ' + p.kind + ' tone-' + tone + (isSel ? ' on' : '');
-      btn.setAttribute('aria-label', 'View ' + p.name);
-      btn.title = p.name;
-      const glyph = p.kind === 'parking' ? 'P' : p.group === 'Coffee outlet' ? 'C' : 'F';
-      btn.innerHTML = isSel
-        ? '<i class="pindot" aria-hidden="true"></i><span>' + p.name + '</span>'
-        : '<b aria-hidden="true">' + glyph + '</b>';
+      btn.setAttribute('aria-label', label);
+      btn.setAttribute('aria-pressed', String(isSel));
+      btn.title = label;
+      btn.innerHTML = categoryMark(p.kind) + (isSel ? '<span>'+p.name+'</span>' : '') +
+        (tone==='idle' ? '' : '<i class="pindot" aria-hidden="true"></i>');
       btn.style.left = Math.round(px) + 'px';
       btn.style.top = Math.round(py) + 'px';
       btn.onclick = () => choose(p.id);
@@ -235,14 +240,13 @@ export function campusMap(canvas, overlay, choose) {
 
   return {
     draw,
-    select(id, cat, ids, tones = {}) {
-      const toneKey = JSON.stringify(tones);
+    select(id, cat, ids, info = {}) {
       const changedSelection = selected !== id;
-      if (!changedSelection && filter === cat && String(visibleIds) === String(ids) && JSON.stringify(statusTones) === toneKey) return;
+      if (!changedSelection && filter === cat && String(visibleIds) === String(ids) && JSON.stringify(markerInfo) === JSON.stringify(info)) return;
       selected = id;
       filter = cat;
       visibleIds = ids;
-      statusTones = tones;
+      markerInfo = info;
       if (changedSelection && id) {
         const target = places.find(p => p.id === id);
         if (target) {

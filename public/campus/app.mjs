@@ -1,6 +1,7 @@
 import {places,states,summarize,profile,coverageAt,matchLocation,isUsableFix} from './catalog.mjs';
 import {freshStatuses, matchesNow, placeURL} from './discovery.mjs';
-import {campusMap} from './map.mjs';
+import {createAccountUI} from './account.mjs';
+import {campusMap,categoryMark} from './map.mjs';
 
 const $=s=>document.querySelector(s);
 const paths={
@@ -23,6 +24,7 @@ const paths={
 };
 const ico=k=>'<i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">'+paths[k]+'</svg></i>';
 document.querySelectorAll('[data-icon]').forEach(e=>e.outerHTML=ico(e.dataset.icon));
+document.querySelectorAll('[data-category-icon]').forEach(e=>e.outerHTML=categoryMark(e.dataset.categoryIcon));
 const icon=p=>ico(p.kind==='parking'?'parking':p.group==='Coffee outlet'?'cafe':'food');
 
 const I18N={
@@ -60,7 +62,6 @@ const I18N={
   demoGpsMatched:'Demo GPS · Selected',locating:'Finding nearest spot…',nearestPrefix:'Nearest:',
   journalEyebrow:'Scout progress',levelPrefix:'Level',xpEarned:'XP earned',xpToNext:'XP to level',
   sharedUpdates:'shared updates',ofPlaces:'of',placesFresh:'places have a fresh report.',
-  practiceJournal:'Practice journal.',browserProgress:'Progress is tied to this browser.',
   stampsEyebrow:'Places visited',stampsTitle:'Campus stamps',stampsCopy:'Your first report at each place unlocks its stamp.',
   collected:'Collected',toDiscover:'Still to discover',
   ranks:['Freshie Scout','Arked Explorer','Parking Hero','UTM Legend'],
@@ -121,7 +122,6 @@ const I18N={
   demoGpsMatched:'GPS Demo · Dipilih',locating:'Mencari lokasi terdekat…',nearestPrefix:'Terdekat:',
   journalEyebrow:'Kemajuan pengakap',levelPrefix:'Tahap',xpEarned:'XP terkumpul',xpToNext:'XP ke tahap',
   sharedUpdates:'kemas kini dikongsi',ofPlaces:'daripada',placesFresh:'lokasi ada laporan baharu.',
-  practiceJournal:'Jurnal latihan.',browserProgress:'Kemajuan disimpan dalam pelayar ini.',
   stampsEyebrow:'Lokasi dilawati',stampsTitle:'Cop kampus',stampsCopy:'Laporan pertama di setiap lokasi membuka copnya.',
   collected:'Diperoleh',toDiscover:'Belum diterokai',
   ranks:['Pengakap Baru','Penjelajah Arked','Wira Parkir','Legenda UTM'],
@@ -182,7 +182,6 @@ const I18N={
   demoGpsMatched:'演示定位 · 已选中',locating:'正在查找最近地点…',nearestPrefix:'最近地点：',
   journalEyebrow:'探索进度',levelPrefix:'等级',xpEarned:'已获得 XP',xpToNext:'XP 升至下一级',
   sharedUpdates:'次实况分享',ofPlaces:'/',placesFresh:'个地点已有新鲜实况。',
-  practiceJournal:'当前为演示记录。',browserProgress:'进度仅保存在当前浏览器。',
   stampsEyebrow:'去过的地点',stampsTitle:'校园印章',stampsCopy:'每个地点首次有效上报即可解锁对应印章。',
   collected:'已收集',toDiscover:'待解锁',
   ranks:['校园新手','食堂达人','找位能手','UTM 传奇'],
@@ -227,6 +226,20 @@ let freshOnly=false, searchQuery='', mapView='campus', gmapLoadedFor=null;
 let ready=false, pendingRead=null, modalToken=0;
 let lastGpsFix=null, activeQuickPlace=null;
 const map=campusMap($('#model'),$('#pins'),id=>selectPlace(id));
+const accounts=createAccountUI({
+ getLanguage:()=>lang,
+ isDemo:()=>demo,
+ onAuthChange:async()=>{
+   generation++;
+   ready=false;
+   board=demo?practice():blank();
+   render();
+   await refresh();
+ }
+});
+function accountHeaders(){
+ return accounts.expectsAccount()?{'X-JomCampus-Account':'required'}:{};
+}
 
 let sampleTime=Date.now();
 const starter=[
@@ -290,13 +303,14 @@ function placeCardState(p){
  if(!arr.length){
    const label=liveError&&!demo?t('unavailable'):ready||demo?t('needsUpdate'):t('loading');
    const meta=liveError&&!demo?t('reconnectDemo'):ready||demo?t('tapToUpdate'):t('checkingLatest');
-   return {badge:'<span class="chip">'+label+'</span>',meta,tone:'idle'};
+   return {badge:'<span class="chip">'+label+'</span>',label,meta,tone:'idle'};
  }
  const primary=arr.find(x=>x.confidence==='mixed' || x.status==='closed') || arr.find(x=>states[x.status][1]==='crowd') || arr[0];
  const info=observation(primary);
  const extra=arr.length>1?' · +'+(arr.length-1)+(lang==='zh'?t('moreStatus'):' '+t('moreStatus')):'';
  return {
    badge:'<span class="chip '+info.tone+'">'+info.label+'</span>',
+   label:info.label+' · '+info.source,
    meta:info.source+' · '+age(primary.time)+extra,
    tone:info.tone
  };
@@ -341,14 +355,15 @@ function updateStaticCopy(){
  $('#locatelabel').textContent=t('checkIn');
  const open=$('#maptoggle').getAttribute('aria-expanded')==='true';
  $('#maptoggle .maptoggle-label').textContent=open?t('hideMap'):t('showMap');
- $('[data-key="ok"]').textContent=t('keyOk');
+ $('[data-key="ok"]').textContent=filter==='parking'?statusLabel('spaces'):t('keyOk');
  $('[data-key="mix"]').textContent=t('keyMix');
- $('[data-key="warn"]').textContent=t('keyWarn');
+ $('[data-key="warn"]').textContent=filter==='parking'?statusLabel('full'):t('keyWarn');
  $('#placesheading').textContent=t('placesHeading');
  $('#placesearch').placeholder=t('searchPlaceholder');
  $('[data-filter="all"]').textContent=t('filterAll');
- $('[data-filter="food"] span').textContent=t('filterFood');
- $('[data-filter="parking"] span').textContent=t('filterParking');
+ $('.filters').setAttribute('aria-label',t('placesTab'));
+ $('[data-filter="food"] .filter-label').textContent=t('filterFood');
+ $('[data-filter="parking"] .filter-label').textContent=t('filterParking');
  $('#recentheading').textContent=t('recentHeading');
  $('#footernote').textContent=t('footerNote');
  $('#qs-backlabel').textContent=t('qsBack');
@@ -358,6 +373,7 @@ function updateStaticCopy(){
 function render(){
  const previousFocus=document.activeElement,focusId=previousFocus?.id,focusPlace=previousFocus?.dataset.place;
  if(demo)board=practice();
+ accounts.sync(demo?null:board.account);
  updateStaticCopy();
  $('#xp').textContent=board.me.xp+' XP';
  $('#live').setAttribute('aria-pressed',String(!demo));
@@ -387,7 +403,7 @@ function render(){
  $('#quickreport span').textContent=demo?t('tryUpdate'):t('shareUpdate');
  const d=$('#detail');
  d.className=p.kind;
- d.innerHTML='<p class="detailMeta">'+icon(p)+groupLabel(p.group)+' · '+p.area+'</p><h2>'+p.name+'</h2><div class="chips">'+chips(p,true)+'</div><div class="detailfoot"><button id="report" class="action">'+ico('radio')+' '+(demo?t('tryUpdate'):t('shareUpdate'))+'</button></div>';
+ d.innerHTML='<p class="detailMeta">'+categoryMark(p.kind)+groupLabel(p.group)+' · '+p.area+'</p><h2>'+p.name+'</h2><div class="chips">'+chips(p,true)+'</div><div class="detailfoot"><button id="report" class="action">'+ico('radio')+' '+(demo?t('tryUpdate'):t('shareUpdate'))+'</button></div>';
  if(list.length){
    $('#report').onclick=()=>openQuickScreen(p);
    d.querySelectorAll('[data-confirm-status]').forEach(btn=>{
@@ -421,7 +437,7 @@ function render(){
  $('#placecount').textContent=list.length;
  $('#placelist').innerHTML=list.map(place=>{
    const card=placeCardState(place);
-   return '<button type="button" class="place '+place.kind+(place.id===chosen.id?' sel':'')+'" data-place="'+place.id+'" aria-pressed="'+(place.id===chosen.id)+'"><span class="place-top"><span class="place-id"><span class="placeicon">'+icon(place)+'</span><span class="place-titles"><strong>'+place.name+'</strong><small>'+groupLabel(place.group)+' · '+place.area+'</small></span></span><span class="placestate">'+card.badge+'</span></span><span class="place-meta">'+card.meta+'</span></button>';
+   return '<button type="button" class="place '+place.kind+(place.id===chosen.id?' sel':'')+'" data-place="'+place.id+'" aria-pressed="'+(place.id===chosen.id)+'"><span class="place-top"><span class="place-id">'+categoryMark(place.kind)+'<span class="place-titles"><strong>'+place.name+'</strong><small>'+groupLabel(place.group)+' · '+place.area+'</small></span></span><span class="placestate">'+card.badge+'</span></span><span class="place-meta">'+card.meta+'</span></button>';
  }).join('');
  document.querySelectorAll('[data-place]').forEach(b=>b.onclick=()=>{
    selectPlace(b.dataset.place);
@@ -439,8 +455,11 @@ function render(){
    return '<div class="feedline">'+icon(place)+'<div class="feedmain"><b>'+place.name+'</b><div class="feedsub"><span class="chip '+info.tone+'">'+info.label+'</span><span>'+info.source+'</span></div></div><small>'+age(entry.time)+'</small></div>';
  }).join(''):'<p class="empty">'+t('recentEmpty')+'</p>';
 
- const statusTones=Object.fromEntries(places.map(place=>[place.id,placeCardState(place).tone]));
- map.select(list.length?p.id:null,filter,list.map(place=>place.id),statusTones);
+ const markerInfo=Object.fromEntries(list.map(place=>{
+   const card=placeCardState(place);
+   return [place.id,{tone:card.tone,label:place.name+' · '+groupLabel(place.group)+' · '+card.label}];
+ }));
+ map.select(list.length?p.id:null,filter,list.map(place=>place.id),markerInfo);
  syncGoogleMap(p);
 
  if(previousFocus && !previousFocus.isConnected && !sheet.open && $('#gpsmodal').hidden && $('#quickscreen').hidden && $('#xpscreen').hidden){
@@ -454,11 +473,10 @@ function renderJournal(){
  const xpLine=lang==='zh'
    ? ('已获 '+m.xp+' XP · 还差 '+(m.next-m.xp)+' XP 升至等级 '+(m.level+1))
    : (m.xp+' '+t('xpEarned')+' · '+(m.next-m.xp)+' '+t('xpToNext')+' '+(m.level+1));
- const countLine=lang==='zh'
-   ? (m.count+' '+t('sharedUpdates')+' · '+covered+t('ofPlaces')+places.length+' '+t('placesFresh')+' '+(demo?t('practiceJournal'):t('browserProgress')))
-   : (m.count+' '+t('sharedUpdates')+' · '+covered+' '+t('ofPlaces')+' '+places.length+' '+t('placesFresh')+' '+(demo?t('practiceJournal'):t('browserProgress')));
+ const placeCount=[covered,t('ofPlaces'),places.length].join(lang==='zh'?'':' ');
+ const countLine=m.count+' '+t('sharedUpdates')+' · '+placeCount+' '+t('placesFresh');
  const orderedStamps=[...places].sort((a,b)=>Number(m.stampIds.includes(b.id))-Number(m.stampIds.includes(a.id)));
- $('#journal').innerHTML='<article><div class="eyebrow">'+t('journalEyebrow')+'</div><h2>'+t('levelPrefix')+' '+m.level+' · '+rankTitle(m.level)+'</h2><p class="copy">'+xpLine+'</p><div class="progress"><div style="width:'+(m.xp%50)*2+'%"></div></div><p class="mini">'+countLine+'</p></article><article><div class="eyebrow">'+t('stampsEyebrow')+' · '+m.stampIds.length+'/'+places.length+'</div><h2>'+t('stampsTitle')+'</h2><p class="copy">'+t('stampsCopy')+'</p><div class="stampgrid">'+orderedStamps.map(p=>'<div class="stamp '+(m.stampIds.includes(p.id)?'earned':'')+'"><span class="stampicon">'+icon(p)+'</span><div><b>'+p.name+'</b><small>'+(m.stampIds.includes(p.id)?t('collected'):t('toDiscover'))+'</small></div></div>').join('')+'</div></article>';
+ $('#journalprogress').innerHTML='<article><div class="eyebrow">'+t('journalEyebrow')+'</div><h2>'+t('levelPrefix')+' '+m.level+' · '+rankTitle(m.level)+'</h2><p class="copy">'+xpLine+'</p><div class="progress"><div style="width:'+(m.xp%50)*2+'%"></div></div><p class="mini">'+countLine+'</p></article><article><div class="eyebrow">'+t('stampsEyebrow')+' · '+m.stampIds.length+'/'+places.length+'</div><h2>'+t('stampsTitle')+'</h2><p class="copy">'+t('stampsCopy')+'</p><div class="stampgrid">'+orderedStamps.map(p=>'<div class="stamp '+(m.stampIds.includes(p.id)?'earned':'')+'"><span class="stampicon">'+icon(p)+'</span><div><b>'+p.name+'</b><small>'+(m.stampIds.includes(p.id)?t('collected'):t('toDiscover'))+'</small></div></div>').join('')+'</div></article>';
 }
 
 /* =========================================================================
@@ -513,7 +531,7 @@ function outsideMessage({place,distanceM}){
 }
 function showGpsConfirm({place,distanceM,inRange}){
  const card=$('#gpscard');
- card.innerHTML='<div class="gps-iconring">'+icon(place)+'</div><div class="eyebrow">'+t('gpsConfirmEyebrow')+'</div>'+
+ card.innerHTML='<div class="gps-category">'+categoryMark(place.kind)+'</div><div class="eyebrow">'+t('gpsConfirmEyebrow')+'</div>'+
    '<h2 id="gpsmodal-title">'+t('gpsConfirmTitle')+'</h2><div class="gps-detected"><div class="gps-detected-top">'+
    '<div><strong>'+place.name+'</strong><small>'+groupLabel(place.group)+' · '+place.area+'</small><small>'+radiusLabel(place)+'</small></div>'+
    '<span class="gps-dist'+(inRange?'':' far')+'">'+formatDistance(distanceM)+'</span></div>'+
@@ -548,7 +566,7 @@ function showGpsPicker(){
    const q=term.trim().toLowerCase();
    const items=places.filter(p=>!q||(p.name+' '+p.area+' '+p.group+' '+groupLabel(p.group)).toLowerCase().includes(q));
    const box=$('#gps-picker-list');
-   box.innerHTML=items.map(p=>'<button type="button" class="gps-pick-item" data-pick-place="'+p.id+'"><b>'+p.name+'</b><small>'+groupLabel(p.group)+' · '+p.area+'</small></button>').join('');
+   box.innerHTML=items.map(p=>'<button type="button" class="gps-pick-item" data-pick-place="'+p.id+'">'+categoryMark(p.kind)+'<span><b>'+p.name+'</b><small>'+groupLabel(p.group)+' · '+p.area+'</small></span></button>').join('');
    box.querySelectorAll('[data-pick-place]').forEach(btn=>{
      btn.onclick=()=>{
        const p=places.find(x=>x.id===btn.dataset.pickPlace)||places[0];
@@ -570,7 +588,8 @@ function openQuickScreen(place){
  $('#qs-backlabel').textContent=t('qsBack');
  $('#qs-kicker').textContent=demo?t('sheetPractice'):radiusLabel(place);
  $('#qs-title').textContent=t('qsTitle');
- $('#qs-placepill').innerHTML=icon(place)+'<span>'+place.name+'</span>';
+ $('#qs-placepill').innerHTML=categoryMark(place.kind)+'<span>'+place.name+'</span>';
+ $('#qs-placepill').setAttribute('aria-label',groupLabel(place.group)+' · '+place.name);
  const values=place.kind==='parking'?['spaces','full']:['quiet','busy','open','closed'];
  const grid=$('#qs-grid');
  grid.className='qs-grid'+(values.length===2?' two-stack':'');
@@ -609,7 +628,9 @@ async function performReport(p,status,onProgress){
    const match=coverageAt(p,position.lat,position.lon);
    if(!match.inRange)throw Error(outsideMessage(match));
    onProgress?.(t('savingReport'));
-   const r=await fetch('/api/report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({place:p.id,status,lat:position.lat,lon:position.lon,accuracy:position.accuracy,measuredAt:position.measuredAt})});
+   const headers=accountHeaders();
+   const r=await fetch('/api/report',{method:'POST',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify({place:p.id,status,lat:position.lat,lon:position.lon,accuracy:position.accuracy,measuredAt:position.measuredAt})});
+   if(r.status===401 && headers['X-JomCampus-Account'])accounts.sessionExpired();
    const data=await r.json();
    if(!r.ok)throw Error(data.error||t('errSaveFailed'));
    xp=data.xp;generation++;await refresh();
@@ -700,7 +721,11 @@ async function refresh(){
  const current=generation;
  if(pendingRead?.generation===current)return pendingRead.task;
  const task=(async()=>{try{
-   const r=await fetch('/api/board',{cache:'no-store'});if(!r.ok)throw Error();
+   const headers=accountHeaders();
+   const r=await fetch('/api/board',{cache:'no-store',headers});
+   if(current!==generation)return;
+   if(r.status===401 && headers['X-JomCampus-Account'])accounts.sessionExpired();
+   if(!r.ok)throw Error();
    const data=await r.json();if(current!==generation)return;board=data;ready=true;liveError='';
  }catch{if(current!==generation)return;liveError=t('errLiveFetch');ready=false;board=blank()}
  if(current===generation)render()})();
@@ -755,8 +780,8 @@ async function confirmObservation(p,status,button){
 $('#freshonly').onchange=e=>{freshOnly=e.target.checked;render()};
 $('#placesearch').oninput=e=>{searchQuery=e.target.value;render()};
 function selectPlace(id){chosen=places.find(p=>p.id===id)||chosen;render()}
-function switchMode(value){if(posting||demo===value)return;demo=value;generation++;ready=false;liveError='';board=value?practice():blank();render();if(!demo)refresh()}
-function switchView(v){view=v;history.replaceState(null,'','#'+v);render()}
+function switchMode(value){if(posting||demo===value)return;demo=value;generation++;ready=false;liveError='';board=value?practice():blank();render();if(!demo){accounts.init();refresh()}}
+function switchView(v){view=v;if(location.protocol!=='file:')history.replaceState(null,'','#'+v);render()}
 
 document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{
  if(lang===b.dataset.lang)return;
@@ -853,9 +878,11 @@ async function submit(p,status){
 
 const linkedPlace=new URLSearchParams(location.search).get('place');
 chosen=places.find(p=>p.id===linkedPlace)||chosen;
-view=location.hash==='#journal'?'journal':'map';if(new URLSearchParams(location.search).get('demo')==='1')demo=true;
-render();refresh();
+view=location.hash==='#journal'?'journal':'map';
+demo=$('#live').disabled || new URLSearchParams(location.search).get('demo')==='1';
+const browsingHash=['','#map','#journal'].includes(location.hash);
+render();accounts.init();refresh();
 let alreadyOnboarded=false;
 try{alreadyOnboarded=sessionStorage.getItem(onboardKey)==='1'}catch{}
-if(view==='map'&&!alreadyOnboarded)openGpsWelcome();
+if(view==='map'&&!alreadyOnboarded&&browsingHash)openGpsWelcome();
 setInterval(()=>{if(!document.hidden){if(demo)render();else refresh()}},10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});

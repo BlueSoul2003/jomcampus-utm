@@ -1,0 +1,105 @@
+.account-entry, .account-journal-action {
+  min-height: 40px;
+  padding: .45rem .8rem;
+  color: var(--accent);
+  background: white;
+  border: 1px solid var(--line, #d9d9dc);
+  border-radius: 100px;
+  font: inherit;
+  font-size: .83rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.account-entry:hover, .account-journal-action:hover { background: var(--accent-soft); }
+#journalaccount {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 18px;
+  background: #fff;
+  border: 1px solid var(--line, #dedee3);
+  border-radius: 16px;
+}
+.account-journal-copy { min-width: 0; }
+.account-journal-copy strong { font-size: .94rem; }
+.account-journal-copy p, #journal .account-journal-copy p {
+  margin: 4px 0 0;
+  font-size: .85rem;
+  color: var(--muted, #50505a);
+  overflow-wrap: anywhere;
+}
+.account-dialog {
+  width: min(400px, calc(100% - 24px));
+  max-height: calc(100dvh - 32px);
+  inset: 0;
+  margin: auto;
+  padding: 30px 24px 22px;
+  border: 1px solid var(--line, #ddd);
+  border-radius: 22px;
+  box-shadow: 0 20px 68px rgb(30 17 26 / 22%);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  text-align: start;
+}
+.account-dialog::backdrop { background: rgb(25 16 23 / 40%); }
+.account-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 38px;
+  height: 38px;
+  color: var(--muted);
+  background: transparent;
+  font-size: 1.45rem;
+  font-weight: 450;
+  line-height: 1;
+  border: 0;
+  border-radius: 50%;
+}
+.account-close:hover { background: var(--fill, #f2f2f5); }
+.account-title { margin: 0 30px 12px 0; font-size: clamp(1.38rem, 6vw, 1.68rem); line-height: 1.2; letter-spacing: -.035em; }
+.account-body, .account-form, .account-field { display: grid; gap: 12px; }
+.account-description { margin: 0; font-size: .94rem; line-height: 1.5; color: var(--muted); }
+.account-field { gap: 5px; color: var(--ink); font-size: .84rem; font-weight: 650; }
+.account-field input {
+  width: 100%;
+  min-width: 0;
+  padding: .65rem .8rem;
+  color: var(--ink);
+  background: white;
+  border: 1px solid #a4a2a8;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 450;
+}
+.account-primary, .account-secondary, .account-link {
+  min-height: 42px;
+  padding: .6rem .9rem;
+  border-radius: 10px;
+  font: inherit;
+  font-size: .93rem;
+  font-weight: 650;
+}
+.account-primary { border: 0; color: white; background: var(--accent); }
+.account-primary:hover { background: var(--accent-hover); }
+.account-secondary { color: var(--accent); background: var(--accent-soft); border: 0; }
+.account-link { color: var(--accent); background: transparent; border: 0; }
+.account-link:hover { text-decoration: underline; }
+.account-dialog :disabled { opacity: .65; cursor: wait; }
+.account-feedback { margin: 12px 0 0; color: var(--accent-hover); font-size: .9rem; line-height: 1.45; }
+.account-feedback:empty { margin: 0; }
+.account-email { margin-bottom: 4px; overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .headwrap #xpbutton { display: none; }
+}
+@media (max-width: 430px) {
+  .account-entry { padding: .4rem .55rem; font-size: .77rem; }
+  #journalaccount { padding: 13px 14px; }
+}
+@media (max-width: 375px) {
+  .headwrap { gap: 4px; }
+  .headwrap .nav { min-width: 38px; padding-inline: 7px; }
+  .headwrap .brand span { display: none; }
+}

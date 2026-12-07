@@ -10,6 +10,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: npm ci --no-audit --no-fund
       - name: Test, build and package the Netlify release
         run: python3 scripts/package_release.py
       - name: Start a clean local board and verify the public routes
@@ -36,6 +37,5 @@ jobs:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: dc88477b-bd89-4140-8d0f-e7201ca916d9
         run: |
-          npm install --no-audit --no-fund
-          npx --yes netlify-cli@27.11.2 deploy --build --prod --site "$NETLIFY_SITE_ID"
+          npx --yes netlify-cli@27.11.2 deploy --build --prod --skip-functions-cache --site "$NETLIFY_SITE_ID"
           npm run smoke -- https://jomcampus-utm.netlify.app

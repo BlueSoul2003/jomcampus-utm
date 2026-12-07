@@ -16,6 +16,10 @@
   --accent: #8A1C3C;
   --accent-hover: #6E142E;
   --accent-soft: rgba(138, 28, 60, 0.09);
+  --food-color: #A65020;
+  --food-wash: #F9ECDF;
+  --parking-color: #275594;
+  --parking-wash: #E7EEF9;
 
   /* Apple-Calibrated Semantic Status Pills (No Green) */
   --ok-ink: #0066CC;
@@ -563,15 +567,25 @@ nav {
   pointer-events: none;
 }
 
-/* Minimal Apple Maps Circular Pins */
+.category-mark {
+  width: var(--mark-size, 28px);
+  height: var(--mark-size, 28px);
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  color: #fff;
+}
+.category-mark.food { border-radius: 50%; background: var(--food-color); }
+.category-mark.parking { border-radius: 22%; background: var(--parking-color); }
+.category-mark svg { display: block; width: 66%; height: 66%; }
+
 .pin {
   position: absolute;
   transform: translate(-50%, -50%);
-  width: 24px;
-  height: 24px;
+  --mark-size: 25px;
   border-radius: 50%;
-  border: 2px solid #FFFFFF;
-  background: #7C7C82;
+  background: #FFFFFF;
+  padding: 2px;
   color: #FFFFFF;
   display: inline-grid;
   place-items: center;
@@ -582,6 +596,7 @@ nav {
   pointer-events: auto;
   transition: transform 0.18s var(--ease), box-shadow 0.18s var(--ease);
 }
+.pin.parking { border-radius: 25%; }
 
 .pin::after {
   content: "";
@@ -594,38 +609,11 @@ nav {
   z-index: 3;
 }
 
-.pin.tone-quiet,
-.pin.tone-open,
-.pin.tone-spaces {
-  background: var(--ok-ink);
-}
-
-.pin.tone-busy,
-.pin.tone-full,
-.pin.tone-closed {
-  background: var(--warn-ink);
-}
-
-.pin.tone-mixed {
-  background: var(--mix-ink);
-}
-
-.pin.tone-unconfirmed {
-  background: #FFFFFF;
-  color: var(--unconf-ink);
-  border: 2px solid var(--unconf-ink);
-}
-
-.pin.tone-idle {
-  background: #8E8E93;
-}
-
-/* Selected Pin Expands Into Apple Maps Callout Pill */
 .pin.on {
   transform: translate(-50%, -100%);
   width: auto;
   height: 32px;
-  padding: 0 11px 0 9px;
+  padding: 0 10px 0 3px;
   border-radius: var(--r-pill);
   border: 1.5px solid rgba(255, 255, 255, 0.92);
   background: #1D1D1F;
@@ -645,34 +633,39 @@ nav {
 }
 
 .pindot {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
+  position: absolute;
+  right: -2px;
+  top: -2px;
+  border: 2px solid #fff;
   border-radius: 50%;
-  background: #AEAEB2;
+  box-shadow: 0 0 0 0.5px rgba(25, 29, 36, 0.24);
   flex: none;
 }
+.pin.on .pindot { position: static; }
 
-.pin.on.tone-quiet .pindot,
-.pin.on.tone-open .pindot,
-.pin.on.tone-spaces .pindot {
-  background: #5AC8FA;
+.tone-quiet .pindot,
+.tone-open .pindot,
+.tone-spaces .pindot {
+  background: var(--ok-ink);
 }
 
-.pin.on.tone-busy .pindot,
-.pin.on.tone-full .pindot,
-.pin.on.tone-closed .pindot {
-  background: #FF6961;
+.tone-busy .pindot,
+.tone-full .pindot,
+.tone-closed .pindot {
+  background: var(--warn-ink);
 }
 
-.pin.on.tone-mixed .pindot {
-  background: #FFB340;
+.tone-mixed .pindot {
+  background: var(--mix-ink);
   border-radius: 2px;
   transform: rotate(45deg);
 }
 
-.pin.on.tone-unconfirmed .pindot {
-  background: transparent;
-  border: 1.5px solid #E5E5EA;
+.tone-unconfirmed .pindot {
+  background: #fff;
+  border: 2px solid var(--unconf-ink);
 }
 
 /* Frosted Glass Floating Map Controls */
@@ -1007,28 +1000,41 @@ nav {
   color: var(--muted);
 }
 
+.categorybar {
+  display: flex;
+  margin: 0 0 13px;
+}
+.categorybar .filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  background: #e9e7e3;
+  border-radius: 15px;
+}
 .filters button {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  justify-content: center;
+  gap: 6px;
   font-weight: 600;
   font-size: 0.79rem;
-  border-radius: var(--r-pill);
-  min-height: 30px;
+  border-radius: 11px;
+  min-height: 38px;
   padding: 0 12px;
-  color: var(--muted);
+  color: #45464b;
   transition: background-color 0.2s var(--ease), color 0.2s var(--ease), box-shadow 0.2s var(--ease);
 }
 
-.filters button i {
-  display: none;
-}
+.filters .category-mark { --mark-size: 21px; }
 
 .filters button[aria-pressed="true"] {
   background: var(--surface);
   color: var(--ink);
   box-shadow: var(--shadow-thumb);
 }
+.filters [data-filter="food"][aria-pressed="true"] { background: var(--food-wash); color: #843b14; }
+.filters [data-filter="parking"][aria-pressed="true"] { background: var(--parking-wash); color: #1c477f; }
 
 /* iOS UISearchBar Feel */
 .searchwrap {
@@ -1169,26 +1175,8 @@ nav {
   min-width: 0;
 }
 
-.placeicon {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: var(--accent-soft);
-  display: inline-grid;
-  place-items: center;
-  color: var(--accent);
-  flex: none;
-}
-
-.place.parking .placeicon {
-  background: var(--ok-bg);
-  color: var(--ok-ink);
-}
-
-.placeicon svg {
-  width: 17px;
-  height: 17px;
-}
+.place-id .category-mark { --mark-size: 34px; }
+.detailMeta .category-mark { --mark-size: 23px; }
 
 .place-titles {
   min-width: 0;
@@ -1315,6 +1303,8 @@ footer span:first-child {
   gap: 18px;
 }
 
+#journalprogress {display: contents;}
+#journalaccount {grid-column: 1 / -1;}
 #journal article {
   background: var(--surface);
   border-radius: var(--r-lg);
@@ -1601,6 +1591,7 @@ fieldset {
   width: 24px;
   height: 24px;
 }
+.gps-category { --mark-size: 48px; margin: 0 auto 14px; }
 
 .gpscard h2 {
   font-size: 22px;
@@ -1726,10 +1717,12 @@ fieldset {
   border-radius: 13px;
   background: var(--bg);
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  text-align: start;
+  gap: 8px;
   transition: background-color 0.14s var(--ease), transform 0.12s var(--ease);
 }
+.gps-pick-item > span:last-child { display: grid; gap: 2px; }
 
 .gps-pick-item:hover { background: var(--accent-soft); }
 .gps-pick-item:active { transform: scale(0.97); }
@@ -1793,8 +1786,8 @@ fieldset {
   white-space: nowrap;
 }
 
-.qs-placepill i { color: var(--accent); }
-.qs-placepill i svg { width: 15px; height: 15px; }
+.qs-placepill .category-mark { --mark-size: 22px; }
+.qs-placepill > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
 .qs-body {
   max-width: 680px;
@@ -2205,6 +2198,9 @@ fieldset {
     display: block;
     padding: 0 0 8px;
   }
+  .categorybar { margin-bottom: 10px; }
+  .categorybar .filters { width: 100%; }
+  .categorybar button { min-height: 44px; }
 
   .focusplace {
     margin-bottom: 18px;
