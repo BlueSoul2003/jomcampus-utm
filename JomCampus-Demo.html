@@ -42,9 +42,6 @@
   --mix-ink: #C95B00;
   --mix-bg: rgba(201, 91, 0, 0.11);
 
-  --unconf-ink: #58585E;
-  --unconf-bg: rgba(118, 118, 128, 0.10);
-
   --idle-ink: #74747A;
   --idle-bg: rgba(118, 118, 128, 0.08);
 
@@ -674,11 +671,6 @@ nav {
   transform: rotate(45deg);
 }
 
-.tone-unconfirmed .pindot {
-  background: #fff;
-  border: 2px solid var(--unconf-ink);
-}
-
 /* Frosted Glass Floating Map Controls */
 .mapkey {
   position: absolute;
@@ -716,7 +708,9 @@ nav {
 .kdot.ok { background: var(--ok-ink); }
 .kdot.mix { background: var(--mix-ink); border-radius: 1.5px; transform: rotate(45deg); }
 .kdot.warn { background: var(--warn-ink); }
-.mapkey .full { color: var(--warn-ink); }
+.mapkey [data-key="ok"] { color: var(--ok-ink); }
+.mapkey [data-key="mix"] { color: var(--mix-ink); }
+.mapkey [data-key="warn"] { color: var(--warn-ink); }
 
 .tools {
   position: absolute;
@@ -850,16 +844,6 @@ nav {
 .chip.mixed:before {
   border-radius: 1.5px;
   transform: rotate(45deg);
-}
-
-.chip.unconfirmed {
-  background: var(--unconf-bg);
-  color: var(--unconf-ink);
-}
-
-.chip.unconfirmed:before {
-  background: transparent;
-  border: 1.5px solid currentColor;
 }
 
 .observation small,
@@ -1883,18 +1867,6 @@ fieldset {
   height: 22px;
 }
 
-.qs-btn.tone-open .qs-btn-dot {
-  background: var(--ok-bg);
-  color: var(--ok-ink);
-  box-shadow: none;
-}
-
-.qs-btn.tone-closed .qs-btn-dot {
-  background: var(--warn-bg);
-  color: var(--warn-ink);
-  box-shadow: none;
-}
-
 .qs-btn strong {
   font-family: var(--display);
   font-size: clamp(20px, 4.6vw, 26px);
@@ -1910,47 +1882,43 @@ fieldset {
 }
 
 .qs-btn.tone-quiet,
+.qs-btn.tone-open,
 .qs-btn.tone-spaces {
   background: #EDF5FE;
   color: var(--ok-ink);
 }
 
 .qs-btn.tone-quiet .qs-btn-dot,
+.qs-btn.tone-open .qs-btn-dot,
 .qs-btn.tone-spaces .qs-btn-dot {
   background: var(--ok-ink);
   box-shadow: 0 6px 16px rgba(0, 102, 204, 0.25);
 }
 
 .qs-btn.tone-quiet small,
+.qs-btn.tone-open small,
 .qs-btn.tone-spaces small {
   color: rgba(0, 102, 204, 0.78);
 }
 
-.qs-btn.tone-open {
-  background: var(--surface);
-  color: var(--ink);
-}
-
 .qs-btn.tone-busy,
+.qs-btn.tone-closed,
 .qs-btn.tone-full {
   background: #FEF0F1;
   color: var(--warn-ink);
 }
 
 .qs-btn.tone-busy .qs-btn-dot,
+.qs-btn.tone-closed .qs-btn-dot,
 .qs-btn.tone-full .qs-btn-dot {
   background: var(--warn-ink);
   box-shadow: 0 6px 16px rgba(215, 0, 21, 0.22);
 }
 
 .qs-btn.tone-busy small,
+.qs-btn.tone-closed small,
 .qs-btn.tone-full small {
   color: rgba(215, 0, 21, 0.78);
-}
-
-.qs-btn.tone-closed {
-  background: var(--surface);
-  color: var(--ink);
 }
 
 .qs-status {
@@ -4081,7 +4049,7 @@ function observation(x) {
   }
   return {
     label: statusLabel(x.status),
-    tone: x.status === "full" || x.confidence === "corroborated" ? x.status : "unconfirmed",
+    tone: x.status,
     source: x.confidence === "corroborated" ? lang === "zh" ? x.reports + t("matching") : x.reports + " " + t("matching") : t("unconfirmed")
   };
 }
@@ -4157,11 +4125,6 @@ function updateStaticCopy() {
   $("#locatelabel").textContent = t("checkIn");
   const open = $("#maptoggle").getAttribute("aria-expanded") === "true";
   $("#maptoggle .maptoggle-label").textContent = open ? t("hideMap") : t("showMap");
-  $('[data-key="ok"]').textContent = filter === "parking" ? statusLabel("spaces") : t("keyOk");
-  $('[data-key="mix"]').textContent = t("keyMix");
-  const warningKey = $('[data-key="warn"]');
-  warningKey.textContent = filter === "parking" ? statusLabel("full") : t("keyWarn");
-  warningKey.classList.toggle("full", filter === "parking");
   $("#placesheading").textContent = t("placesHeading");
   $("#placesearch").placeholder = t("searchPlaceholder");
   $('[data-filter="all"]').textContent = t("filterAll");
@@ -4204,6 +4167,10 @@ function render() {
   });
   if (list.length && !list.some((place) => place.id === chosen.id)) chosen = list[0];
   const p = chosen;
+  const parkingLegend = filter === "parking" || filter === "all" && p.kind === "parking";
+  $('[data-key="ok"]').textContent = parkingLegend ? statusLabel("spaces") : t("keyOk");
+  $('[data-key="mix"]').textContent = t("keyMix");
+  $('[data-key="warn"]').textContent = parkingLegend ? statusLabel("full") : t("keyWarn");
   $("#dockplace").textContent = p.name;
   $("#quickreport span").textContent = demo ? t("tryUpdate") : t("shareUpdate");
   const d = $("#detail");

@@ -281,7 +281,7 @@ function observation(x){
  }
  return {
    label:statusLabel(x.status),
-   tone:(x.status==='full' || x.confidence==='corroborated')?x.status:'unconfirmed',
+   tone:x.status,
    source:x.confidence==='corroborated'?(lang==='zh'?x.reports+t('matching'):x.reports+' '+t('matching')):t('unconfirmed')
  };
 }
@@ -355,11 +355,6 @@ function updateStaticCopy(){
  $('#locatelabel').textContent=t('checkIn');
  const open=$('#maptoggle').getAttribute('aria-expanded')==='true';
  $('#maptoggle .maptoggle-label').textContent=open?t('hideMap'):t('showMap');
- $('[data-key="ok"]').textContent=filter==='parking'?statusLabel('spaces'):t('keyOk');
- $('[data-key="mix"]').textContent=t('keyMix');
- const warningKey=$('[data-key="warn"]');
- warningKey.textContent=filter==='parking'?statusLabel('full'):t('keyWarn');
- warningKey.classList.toggle('full',filter==='parking');
  $('#placesheading').textContent=t('placesHeading');
  $('#placesearch').placeholder=t('searchPlaceholder');
  $('[data-filter="all"]').textContent=t('filterAll');
@@ -401,6 +396,10 @@ function render(){
  });
  if(list.length&&!list.some(place=>place.id===chosen.id))chosen=list[0];
  const p=chosen;
+ const parkingLegend=filter==='parking' || (filter==='all' && p.kind==='parking');
+ $('[data-key="ok"]').textContent=parkingLegend?statusLabel('spaces'):t('keyOk');
+ $('[data-key="mix"]').textContent=t('keyMix');
+ $('[data-key="warn"]').textContent=parkingLegend?statusLabel('full'):t('keyWarn');
  $('#dockplace').textContent=p.name;
  $('#quickreport span').textContent=demo?t('tryUpdate'):t('shareUpdate');
  const d=$('#detail');
